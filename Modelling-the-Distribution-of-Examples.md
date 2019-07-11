@@ -13,3 +13,13 @@ To reiterate, adversarial examples satisfy the three following properties:
 
 If we approximate the generalisation manifold, or at least come up with an algorithm that detects when an example is off the generalisation manifold, we can thwart adversarial examples.
 
+### Modelling the Distribution of Examples ###
+Neural Networks are applied to complex problem domains, and are employed precisely because they are the only tool that solves the problem to a reasonable degree of accuracy. I will focus on image classification in this post, but the hope is the ideas can be extended.
+
+Modelling the distribution of images is a perilous task, particularly for photo based data sets such as CIFAR10 or ImageNet. In the context of existing distribution estimation techniques, one major problem is the invariance of class under translation and scaling. That is, an image is the same class at many positions and many scales. Put more generally, image classification is about how the pixels relate to each other rather than absolute positions in pixel/input space. Unfortunately, most distribution estimation techniques are conceived in the latter framework. Applying say, Gaussian Mixture Models, or Kernel Density Estimation directly to the pixel-space is infeasible due to the innumerable locations and scales of the images we wish to model.
+
+Rather than constructing a distribution estimation algorithm from the ground up, we know that a trained convolutional neural net (with high accuracy) implicitly models the distribution of images. The goal is to glean
+this distribution explicitly from the network itself.
+
+ 
+
