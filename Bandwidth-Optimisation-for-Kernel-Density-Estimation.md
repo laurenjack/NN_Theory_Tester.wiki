@@ -8,9 +8,9 @@ Kernel Density Estimation is appealing as a probability density estimation techn
 
 However, all of these attractive features are predicated on one thing, a well selected bandwidth. That is, a bandwidth function which minimises the difference between the actual distribution (unknown) and the estimated distribution f(x). More formally:
 
-![e1]
+![f1]
 
-[e1]: http://chart.apis.google.com/chart?cht=txt&chl=m=E_k^2-m_0c^2
+[f1]: https://chart.apis.google.com/chart?cht=txt&chl=E=mc^2
 
 
 
