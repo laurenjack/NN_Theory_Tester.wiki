@@ -21,5 +21,10 @@ Modelling the distribution of images is a perilous task, particularly for photo 
 Rather than constructing a distribution estimation algorithm from the ground up, we know that a trained convolutional neural net (with high accuracy) implicitly models the distribution of images. The goal is to glean
 this distribution explicitly from the network itself.
 
+### Deriving that Distribution from the Network ###
+At this point we are delving into the realm of untested conjecture. I will present empirical results where they are available, yet some of this theory will only be tested once this algorithm is complete.
+
+
+
  
 
