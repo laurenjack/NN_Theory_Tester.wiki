@@ -1,0 +1,60 @@
+Adversarial Examples - The First Conception
+In the context of Neural Networks, the adversarial problem was originally described as a small and impercetible change to a correctly classified image, that resulted in a new highly confident misclassification. That is, an adversarial example was defined as a change made to an image (typically correctly classified), that satisfied the following properties:
+
+Incorrect - The new classification by the network had to be incorrect.
+
+
+Highly Confident - The probability given by the softmax had to be high relative to the probability given for a correct prediction (otherwise, we could exclude the adversary using a simple confidence threshold)
+
+
+Small - according to some distance metric in pixel space (e.g. euclidan distance)
+
+
+Imperceptible - To a human, in the sense that a human is unable to tell the difference between the original and the modified image.
+
+For any adversarial definition 1 or 2 must hold, otherwise we wouldn’t have a problem. However the community is beginning to acknowledge that 3 and 4 aren’t important for the adversarial definition [2]. More generally, why should we characterise this problem in terms of a change to existing images? This, won’t help us during inference time and it doesn’t cut to the heart of the problem. So do we define an adversarial example as any highly confident misclassification? I think we need more than just 1  and 2. I outline a motivation for why below, proposing a (somewhat loose) definition.
+
+Softmax “Probabilites” you Reckon?
+There is nothing about the process of minimising the cross-entropy loss function (maximising the log of the MLE) that suggest that empirically valid probabilities should be produced by the softmax during inference time. In fact under a typical hyper-parameter configuration, the probabilities are ususally all far too close to 1 [].
+
+However, interpreting the softmax output as a relative confidence metric (rather than absolute) works remarkably well. Plot an ROC [] curve over the validation set for any neural network which obtains 90%+ accuracy on a given data set, you’ll find that the area under that ROC curve is remarkably close to 1. Perhaps this seems intuitive, but again it wasn’t clear apriori, that the cross-entropy softmax + training forumation was setup that it would produce ordinally valid confidence estimates. Futhermore, [3] has shown it is possible to calibrate these softmax probabilities to give valid absolute probabilites, for the validation / test set.
+
+Futhermore, given an image of uniform random pixels (so know corrrect class) a confident (mis)classification is highly unlikely []. In fact, we can reject the classifications of most of the pixel-space. This is probabbly why researchers such as Ian Godfellow, now conceive adversaries as a security problem [] rather than a natural world phenomenom. That is, the distributions encountered in the wild are unlikely to generate natural adverseries. I still think this is an open question, work like [] [] seems to suggest it might be possible.
+
+So adversaries cover a small part of the input-space, and are possibly only a problem under a deliberate attack. We still haven’t extended the definition beyond 1) and 2), but we’ll get to this below.
+
+Domains and PreImages - Whole Networks and Individual ReLUs
+The fact that a network successfully trains on the preimage that is the training set, and is able to produce the correct outputs for a validation set, leads us to conclude the network can generalise (obviously). When we say generalise, we mean it produces the correct output, for a set of contigious regions in the input space (network domain), i.e. over a particular (unknown) pre-image.
+
+Consider an individual ReLU that plays a part in this generalisation. It is already clear from our discussion above, that each ReLU can’t possibly generalise across it’s entire input space. That is to say, whatever rule was learned, it is highly unlikely that it was an unbounded linear function where wz > 0. Rather, the ReLU is only valid for a particular pre-image of it’s input space, as determined by the training data it encountered []. Goodfellow et al. [] discuss this issue, pointing to the unbounded linearity of ReLU’s as ripe for adversarial abuse. These pre-images taken together define the actual model the neural network has learned. Examples that generate ReLU inputs widely outside this pre-image should be thought of as outside the predictive pre-image of the entire network.
+
+I would define an advesarial example, as a highly confident misclassification where the inputs to each ReLU is outside it’s well outside it’s corresponding pre-image.  Let me put it this way. There is a particular predictive pre-image, where the network has learnt a model. It is the examples that lie outside that pre-image, i.e. outside the model, which exploits (deliberately or naturally) the ReLU’s structure to produce highly confident misclassifications.
+
+This definition is terribly fuzzy. For starters, each ReLU. Does this mean all of them? What about ReLU’s that are irrelevant to the final classification? Is it a certain number of ReLU’s that need to have input’s outside their pre-image? Secondly, what defines this pre-image? All I’ve done is loosely connect it to the training data, and said it generalises to the validation data. We need these concepts to be well defined.
+
+However I hope you can see the motivation, we must be able to define a region of the input space which the model accepts, which it is willing to predict for. We are missing a way to define that pre-image, but finding it would solve the adversarial problem.
+So is the network correct for all that pre-image? I would think there still exists example which are in the pre-image, confident and incorrect. An adversary is distinguished by the the fact that it can be ideintified as widely outside the pre-image of the model. Consider the following scenario, a network is trained to classify wolves, but in the training set wolves are present if and only if snow is present. Futhermore, when the network is confronted with a picture of only snow (no wolves) at test time, it confidently classifies the image as wolves. This scenario is outlined here []. I hypothesise such an example would not be an adversary, but rather in the pre-image, i.e. a genuine flaw in the model.
+
+We acknowledge that this pre-image is a tiny subset of the input space, i.e. nearly all random images will not be classified correctly. However we also note that this isn’t a problem, as the efficacy of the softmax output as relative confidence metric, can allow us to use a threshold give a non-prediction for nearly all random images, because their softmax outpt isn’t that high.
+
+As mentioned before adversaries are an exception. If we were to stop at 1 and 2, we would conclude that an adversarial example is any example not in this pre-image
+
+
+image was    the change was made to be humanly impercetible and small (given some distance metric in pixel space, e.g. euclidian distance). Note the difference, an image can be shifted to the right be 1 pixel (an impercetible change, particularly w.r.t the correct the class), but a large shift in the euclidian distance.
+
+Today we acknowledge that the change being small is not so important, or rather it is worth worrying about the large class which are at least humanly impercetable. Even then, what good would it do to focus on the humanly imperceptable? None of these systems have human checkers after all, there must be wider class still that fools the network with high confidence, including weird examples that humans may easily spot but the network cannot. Just adversarially train a blank image to any given class and see for yourself!
+
+So where are we with adverseries then? Are they simply any example which leads to a highly confident mis-prediction. To get at the heart of the problem, I am going to argue this definition is no good,and that we will need a more nuanced definition. The rest of this section goes on to lay the foundations for that definition.
+
+
+The Pre-Image and the Domain of (many) Machine Learning Models
+Consider a single ReLU, each relu learns some part of the program that classifies an image. (Goodfellow 2014) pointed out the issue with ReLU’s with respect to adversarial examples, in that their unbounded linearity is ripe for adversarial abuse. Any weighted-sum activation is susceptible to this problem, drive up the value of any input and you’ll dominate the output. This is why single pixel attacks are so effective.
+
+The fundamental problem is that with weight-sum based activations there are no bounds on the input (at least for half of it). The ReLU learns based on a particular preimage, and fits according to that. In other words for the active part of the ReLU, it is only linear for certain parts of the domain. Suppose we specified bounds on the inputs to the ReLU, that encompassed it’s training preimage. How many bounds, we leave undefined for now, but the set would be wider than the individual points in the training set, but smaller than the domain. Furthermore, we would not expect these bounds to be hard, with millions of ReLU’s there’s likely to be oddities that do not affect the output.
+
+We then define an adversarial example, as one which lies markedly outside these bounds. What is the value in doing this? Essentially, the model is only valid for the particular pre-image specified by our bounds, the network has used the ReLU’s to learn functions that are not linear for their entire domain. The true model it has formed must lie within these bounds, we cannot hope for it to do any better. So we think of an adversary as outside the model, the realm of which the network does not know about the world, which is both incorrect and high confidence.
+
+
+What about incorrect examples within the bounds of the ReLU’s. I argue that we should view these in a different light. These are examples that aren’t due to an absurd use of the inputs of a ReLU but rather an incoherent model. Let us call such examples pathological examples, in model predictions that are incorrect. I would hypothesise that the spurious wolf categorised by snow would fall into this category.
+
+The goal is to identify a way to find these bounds. Having identified them, we should be able to thwart all adversarial examples. 
