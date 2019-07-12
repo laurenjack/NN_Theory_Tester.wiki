@@ -28,7 +28,9 @@ We cannot minimise equation 1 directly. We introduce the empirical loss function
 
 Over a set of ![m] _training points_, each denoted by ![xi]. Notice that ![px] is still present. Obviously we don't know what ![px] is so this equation can't be used for estimation, but bear with me. It will be useful to keep ![px] in the equation for now, as it will simplify the discussion of the training procedure and provide a nice stepping stone to the final loss function ![E].
 
-### The training procedure - minimising E
+### The training procedure - minimising ![Ep] ###
+
+Suppose we draw n points from some distribution ![Xpx]. 
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [n]: https://chart.apis.google.com/chart?cht=tx&chl=n
@@ -36,20 +38,22 @@ Over a set of ![m] _training points_, each denoted by ![xi]. Notice that ![px] i
 [r]: https://chart.apis.google.com/chart?cht=tx&chl=r
 [d]: https://chart.apis.google.com/chart?cht=tx&chl=d
 [x]: https://chart.apis.google.com/chart?cht=tx&chl=x
+[X]: https://chart.apis.google.com/chart?cht=tx&chl=X
 [xi]: https://chart.apis.google.com/chart?cht=tx&chl=x_i
 [xj]: https://chart.apis.google.com/chart?cht=tx&chl=x_j
 [fx]: https://chart.apis.google.com/chart?cht=tx&chl=f(x)
 [fxi]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)
 [px]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)
+[Xpx]: https://chart.apis.google.com/chart?cht=tx&chl=X~p(x)
 [K]: https://chart.apis.google.com/chart?cht=tx&chl=K(.)
-[E]: https://chart.apis.google.com/chart?cht=tx&chl=E
-[Ep]: https://chart.apis.google.com/chart?cht=tx&chl=E_p
+[E]: https://chart.apis.google.com/chart?cht=tx&chl=J
+[Ep]: https://chart.apis.google.com/chart?cht=tx&chl=J_p
 [exponent]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{(x_i-x_j)^2}{h^2}
 
-[e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\frac{1}{2}\int_{-inf}^{inf}(p(x)-f(x))^2dx
+[e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E\int_{-inf}^{inf}(p(x)-f(x))^2dx
 [e2]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{rh}\sum_{j=1}^{r}K(\frac{x_i-x_j}{h})
 [e3]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{\sqrt{2\pi}rh}\sum_{j=1}^{r}e^{\frac{(x_i-x_j)^2}{h^{2}}}
-[e4]: https://chart.apis.google.com/chart?cht=tx&chl=E_p=\frac{1}{2}\sum_{i=0}^{m}(p(x_i)-f(x_i))^2
+[e4]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(p(x_i)-f(x_i))^2
 
 Where m is a set of _training points_
 
