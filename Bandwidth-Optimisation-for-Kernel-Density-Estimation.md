@@ -1,3 +1,5 @@
+This post assumes familiarity with Kernel Density Estimation. If you are unfamiliar, I highly recommend Silverman's book on the subject (Silverman, 1986)^1. However if you're short on time, a quick Wikipedia page refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia.
+
 Kernel Density Estimation is appealing as a probability density estimation technique for the following (overlapping) reasons:
 
 1. Non-Parameterised and very general - Can deal with a wide class of distributions.
@@ -10,11 +12,17 @@ However, all of these attractive features are predicated on one thing, a well se
 
 ![e1]    (1)
 
-Note that ![fx] is a function of ![h]:
+![fx] is the kernel density estimator, a function of ![h]:
 
 ![e2]    (2)
 
-With a set of ![r] _reference points_, each denoted by ![xj]. The need for a distinct set of reference points will become apparent below. ![K] is any kernel function.
+With a set of ![r] _reference points_, each denoted by ![xj]. These reference points are drawn from the underlying distribution (hence the expectation operator in equation 1). ![K] is any kernel function. We stick to Kernel functions with the following properties:
+
+1. ![to1] Integrates to 1, - So ![n] Kernels divided by ![n] gives a pdf
+
+2. ![symmetric] - Symmetric
+
+3. ![diff] for all ![h0]
 
 For our Kernel density estimator we use Gaussian kernels, equation 2 then becomes:
 
@@ -31,6 +39,13 @@ Over a set of ![m] _training points_, each denoted by ![xi]. Notice that ![px] i
 ### The training procedure - minimising ![Ep] ###
 
 Suppose we draw n points from some distribution ![Xpx]. 
+
+### The Bias Variance Trade-Off ###
+
+We come know to the crux of the difficulty of bandwidth estimation, the bias-variance tradeoff[]. I'll introduce this trade-off in the context of Kernel Density estimation, demonstrating the concept both visually and mathematically.
+
+Consider a standard Gaussian Distribution:
+
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [n]: https://chart.apis.google.com/chart?cht=tx&chl=n
@@ -49,6 +64,10 @@ Suppose we draw n points from some distribution ![Xpx].
 [E]: https://chart.apis.google.com/chart?cht=tx&chl=J
 [Ep]: https://chart.apis.google.com/chart?cht=tx&chl=J_p
 [exponent]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{(x_i-x_j)^2}{h^2}
+[to1] = https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-inf}^{inf}f(x)dx=1
+[symmetric]: https://chart.apis.google.com/chart?cht=tx&chl=K(y)=K(-y)
+[diff]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{df(x)}{dh}
+[h0]: https://chart.apis.google.com/chart?cht=tx&chl=h>0
 
 [e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E\int_{-inf}^{inf}(p(x)-f(x))^2dx
 [e2]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{rh}\sum_{j=1}^{r}K(\frac{x_i-x_j}{h})
@@ -57,5 +76,10 @@ Suppose we draw n points from some distribution ![Xpx].
 
 Where m is a set of _training points_
 
+1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
+2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
+
 **Old**
 The development of this algorithm is motivated by the need to model the distribution of ReLU inputs for neural networks. That said, I hypothesise it is broadly applicable for distribution estimation.
+
+Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
