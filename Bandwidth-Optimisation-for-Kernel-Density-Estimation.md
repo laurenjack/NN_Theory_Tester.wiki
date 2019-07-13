@@ -47,6 +47,8 @@ We come know to the crux of the difficulty of bandwidth estimation, the bias-var
 Consider a standard Gaussian Distribution:
 
 
+
+
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [n]: https://chart.apis.google.com/chart?cht=tx&chl=n
 [m]: https://chart.apis.google.com/chart?cht=tx&chl=m
