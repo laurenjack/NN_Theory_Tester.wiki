@@ -46,6 +46,7 @@ We come know to the crux of the difficulty of bandwidth estimation, the bias-var
 
 Consider a standard Gaussian Distribution:
 
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%201%20-%20Standard%20Normal%20Distribution.png)
 
 
 
