@@ -1,4 +1,4 @@
-This post assumes familiarity with Kernel Density Estimation. If you are unfamiliar, I highly recommend Silverman's book on the subject (Silverman, 1986)^1. However if you're short on time, a quick Wikipedia page refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia.
+This post assumes familiarity with Kernel Density Estimation. If you are unfamiliar, I highly recommend Silverman's book on the subject (Silverman, 1986)^1^. However if you're short on time, a quick Wikipedia page refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia.
 
 Kernel Density Estimation is appealing as a probability density estimation technique for the following (overlapping) reasons:
 
@@ -44,23 +44,92 @@ Suppose we draw n points from some distribution ![Xpx].
 
 We come know to the crux of the difficulty of bandwidth estimation, the bias-variance tradeoff[]. I'll introduce this trade-off in the context of Kernel Density estimation, demonstrating the concept both visually and mathematically.
 
-Consider a standard Gaussian Distribution:
+Consider a standard Normal Distribution, in particular I'd like you to think about the black point ![x0.5].
+
+Figure 1:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%201%20-%20Standard%20Normal%20Distribution.png)
 
+The standard normal ![px] (in blue) can be modelled by a Kernel Density Estimate ![f(x)] (in red). We'll construct ![fx] with a 1000 reference points, i.e. ![r1000]. In figure 2, we choose the analytically optimal h for a Gaussian distribution. This is derived by (Silverman, 1986)<sup>1</sup>:
 
+![h_optimal]
+
+Figure 2:
+
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%202%20-%20KDE%20with%20Optimal%20h.png)
+
+As you can see in figure 2, ![fx] is a very good approximation of ![px]. The exact shape depends on the particular set of reference examples, but ![h_optimal] will minimise the **expected** error.
+
+What if  we set ![h_greater]? Let ![h0.8], this will generate a kernel density estimate with low variance,
+but **high bias**.
+
+Figure 3:
+
+![](https://github.com/laurenjack/NN_Theory_Tester/blob/master/chart_images/Figure%203%20-%20KDE%20with%20High%20Bias%20h.png)
+
+![h0.8] makes each kernel very wide, given the number of samples ![r1000]. Too many Kernels have a small impact on ![f-0.5]. Therefore, for nearly all reference sets, ![f-0.5] is lower than ![p-0.5]. That is:
+
+![biased_below]
+
+In general: 
+
+![biased_general]
+
+We will get to the mathematical justification for why this is below. But first let's look at the case where ![h_lesser]. Let ![h0.1], such a Kernel Density Estimate has low bias but **high variance**. To demonstrate the point, we need both figure 4 and 5. Each was taken from a different reference set where ![r1000], drawn from the standard normal.
+
+Figure 4:
+
+![](https://github.com/laurenjack/NN_Theory_Tester/blob/master/chart_images/Figure%204%20-%20KDE%20with%20High%20Variance%20h%20-%20over%20.png)
+
+Figure 5:
+
+![](https://github.com/laurenjack/NN_Theory_Tester/blob/master/chart_images/Figure%205%20-%20KDE%20with%20High%20Variance%20h%20-%20under%20.png)
+
+Figure 4 shows ![f_greater], while figure 5 shows ![f_lesser]. I picked these reference draws deliberately to illustrate a point, but in general ![f-0.5] oscillates wildly about ![p-0.5]. That is to say the variance in ![f-0.5] is high, but the bias is low: ![low_bias].
+
+Why is this? Consider equation 1:
+
+![e1]
+
+The argument to be made is the same for each ![x], so we may remove the integral for now and focus on equation 5 (think of ![x0.5] if it helps):
+
+![e5.1] (5)
+
+![e5.2]    
+
+
+![fx] is a random variable, recall that: ![var]. Rearranging we have: ![var_rearrange]
+Subbing in to the RHS of equation 5, we have:
+
+![e5.3]
+
+![e5.4] - p(x) is a constant, so it's expectation is just itself.
+
+![e5.5] - Factorising
+
+![e5.6]
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
+[h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_optimal
+[h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
+[h_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h>h_optimal
+[h_less]: https://chart.apis.google.com/chart?cht=tx&chl=h<h_optimal
+[h0.8]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.8
+[h0.1]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.1
 [n]: https://chart.apis.google.com/chart?cht=tx&chl=n
 [m]: https://chart.apis.google.com/chart?cht=tx&chl=m
 [r]: https://chart.apis.google.com/chart?cht=tx&chl=r
+[r1000]: https://chart.apis.google.com/chart?cht=tx&chl=r=1000
 [d]: https://chart.apis.google.com/chart?cht=tx&chl=d
 [x]: https://chart.apis.google.com/chart?cht=tx&chl=x
+[x0.5]: https://chart.apis.google.com/chart?cht=tx&chl=x=-0.5
 [X]: https://chart.apis.google.com/chart?cht=tx&chl=X
 [xi]: https://chart.apis.google.com/chart?cht=tx&chl=x_i
 [xj]: https://chart.apis.google.com/chart?cht=tx&chl=x_j
 [fx]: https://chart.apis.google.com/chart?cht=tx&chl=f(x)
+[f-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5)
 [fxi]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)
+[p-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=p(-0.5)
 [px]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)
 [Xpx]: https://chart.apis.google.com/chart?cht=tx&chl=X~p(x)
 [K]: https://chart.apis.google.com/chart?cht=tx&chl=K(.)
@@ -72,10 +141,24 @@ Consider a standard Gaussian Distribution:
 [diff]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{df(x)}{dh}
 [h0]: https://chart.apis.google.com/chart?cht=tx&chl=h>0
 
+[f_greater]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){>}p(-0.5)
+[f_lesser]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){<}p(-0.5)
+[biased_below]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(-0.5))<p(-0.5)
+[biased_general]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x))!=p(x)
+[low_bias]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x)){\approx}p(x)
+[var]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef(x)^2-(Ef(x))^2
+[var_rearrange]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)^2=(Ef(x))^2%2BVar(f(x))
+
 [e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E\int_{-inf}^{inf}(p(x)-f(x))^2dx
 [e2]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{rh}\sum_{j=1}^{r}K(\frac{x_i-x_j}{h})
 [e3]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{\sqrt{2\pi}rh}\sum_{j=1}^{r}e^{\frac{(x_i-x_j)^2}{h^{2}}}
 [e4]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(p(x_i)-f(x_i))^2
+[e5.1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E(p(x)-f(x))^2
+[e5.2]: https://chart.apis.google.com/chart?cht=tx&chl==Ep(x)^2-2Ep(x)f(x)%2BEf(x)^2
+[e5.3]: https://chart.apis.google.com/chart?cht=tx&chl==Ep(x)^2-2Ep(x)f(x)%2B(Ef(x))^2%2BVar(f(x))
+[e5.4]: https://chart.apis.google.com/chart?cht=tx&chl==p(x)^2-2p(x)Ef(x)%2B(Ef(x))^2%2BVar(f(x))
+[e5.5]: https://chart.apis.google.com/chart?cht=tx&chl==(p(x)-Ef(x))^2%2BVar(f(x))
+[e5.6]: https://chart.apis.google.com/chart?cht=tx&chl==Bias(f(x))^2%2BVar(f(x))
 
 Where m is a set of _training points_
 
