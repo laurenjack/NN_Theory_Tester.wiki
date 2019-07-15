@@ -22,7 +22,9 @@ With a set of ![r] _reference points_, each denoted by ![xj]. These reference po
 
 2. ![symmetric] - Symmetric
 
-3. ![diff] for all ![h0]
+3. ![decreasing_from_centre] - Decreasing from the centre ![xj]
+
+4. ![diff] for all ![h0]
 
 For our Kernel density estimator we use Gaussian kernels, equation 2 then becomes:
 
@@ -75,7 +77,7 @@ In general:
 
 ![biased_general]
 
-We will get to the mathematical justification for why this is below. But first let's look at the case where ![h_lesser]. Let ![h0.1], such a Kernel Density Estimate has low bias but **high variance**. To demonstrate the point, we need both figure 4 and 5. Each was taken from a different reference set where ![r1000], drawn from the standard normal.
+We will get to the mathematical justification for why this is below. But first let's look at the case where ![h_lesser]. Let ![h0.08], such a Kernel Density Estimate has low bias but **high variance**. To demonstrate the point, we need both figure 4 and 5. Each was taken from a different reference set where ![r1000], drawn from the standard normal.
 
 Figure 4:
 
@@ -87,7 +89,7 @@ Figure 5:
 
 Figure 4 shows ![f_greater], while figure 5 shows ![f_lesser]. I picked these reference draws deliberately to illustrate a point, but in general ![f-0.5] oscillates wildly about ![p-0.5]. That is to say the variance in ![f-0.5] is high, but the bias is low: ![low_bias].
 
-Why is this? Consider equation 1:
+Why is this? First we demonstrate the bias variance trade-off in the context of equation 1:
 
 ![e1]
 
@@ -109,13 +111,70 @@ Subbing in to the RHS of equation 5, we have:
 
 ![e5.6]
 
+Notice that the bias is not dependent on the number of reference points. Now we have separated bias and variance, let's see how ![h] influences the bias. By Theorem 1 in (Parzen, 1962)<sup>3</sup>:
+
+![e6]
+
+We illustrate equation 6 in figures 6 and 7, for ![h0.8] and ![h0.08].
+
+Figure 6:
+
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%206%20-%20Single%20Kernel%20high%20bias.png)
+
+![Ef-0.5] is the integral of the product of the red and blue curve. ![Kx-0.5] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, ![biased_below]
+
+Figure 7:
+
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%207%20-%20Single%20Kernel%20high%20variance.png)
+
+Recall the first three properties we specified for our choice of Kernel at the start of this chapter. Given those (particularly 3.), as we scale h down the weights become more pronounced for points closer to ![x0.5] and less pronounced further away. As ![h_infty] ![bias_equal]
+
+Can we say that reducing ![h] for any pdf ![px], will always result in a lower bias? That is, given any pdf ![px] is the Bias convex in ![h]?. No, local minima exist but we can specify where. Local minima exist for large ![h], so large that the Kernel stretches across multiple modes of ![px]. In these instances, the bias is lower if h smooths over genuine modes rather
+
+I have at a high level, gone over what should be framed as a more rigorous proof. However if you accept the above reasoning is correct, we are ready to derive a algorithm to optimise ![h].
+
+### Removing p(x) from the loss function ###
+
+We know that for a sufficiently small ![h=h*], ![low_bias]. Let ![f*x] be a kernel density estimator with such an ![h]. Furthermore, let ![h*] be fixed. We can approximate ![px] in equation 4:
+
+![e7]
+
+We do not know ![Ef*x] either, but we can use ![f*x] as a crude estimate:
+
+![e8]
+
+![e8.1]
+
+I say crude because given the high variance in ![f*x], i.e. ![one_shot]. In particular, the term in the second line is non-negligible with high variance: ![deviation]. Furthermore, this equation will just train to fit ![f*x]. However at each training step, let us construct ![f*x] from a different reference set. As minimising equation 8 in each batch, we are effectively minimising equation 7 over the course of training.
+
+![e9]
+
+![e9.1]
+
+Under expectation ![Edeviation=0].That is, across multiple training runs the term is simply unbiased random noise. Recall that ![h] is constant, the algorithm only changes ![h] of ![fx]. So gradient descent will not spuriously work to minimise ![deviation].
+
+Therefore, as long as we use a fresh reference set for ![f*x] (that is different from that for ![fx]. We can use equation 8 to optimise h:
+
+![e8].
+
+### Choosing h star ###
+
+The question is what is an appropriate low bias choice of ![h*]. Too high and it's biased, too low and the variance is too high for training (mostly 0's peppered by the occasional massive gradient). Answering this question for an unknown distribution is prohibitively difficult (especially once we extend to multiple dimension). Instead of choosing an ![h*] manually, at the start of each training step set ![hc] such that ![c_bounds].
+
+Back the truck up, did I just make ![h*] (which is supposed to be constant) dependent on h. Yes, but instead of optimising w.r.t to ![h*] we instead treat it as an _exogenous_ parameter. That is, we insert it into the model as _if it were constant_. To put it in tensorflow terms, we **do not** express ![hc] in the graph for minimising equation 8. Rather ![h*] is a placeholder, we compute the value of ![hc] **outside** the graph and feed it to the placeholder. Note that from training step to training step, ![Edeviation=0] still because varying ![h]* star only influences the magnitude of ![deviation].
+
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_optimal
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
 [h_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h>h_optimal
 [h_less]: https://chart.apis.google.com/chart?cht=tx&chl=h<h_optimal
+[h*]: https://chart.apis.google.com/chart?cht=tx&chl=h^*
+[hc]: https://chart.apis.google.com/chart?cht=tx&chl=h^*=ch
+[c_bounds]: https://chart.apis.google.com/chart?cht=tx&chl=0<c<1
+[h=h*]: https://chart.apis.google.com/chart?cht=tx&chl=h=h^*
 [h0.8]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.8
-[h0.1]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.1
+[h0.08]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.08
+[h_infty]: https://chart.apis.google.com/chart?cht=tx&chl=h{\to}{\infty}
 [n]: https://chart.apis.google.com/chart?cht=tx&chl=n
 [m]: https://chart.apis.google.com/chart?cht=tx&chl=m
 [r]: https://chart.apis.google.com/chart?cht=tx&chl=r
@@ -129,6 +188,8 @@ Subbing in to the RHS of equation 5, we have:
 [fx]: https://chart.apis.google.com/chart?cht=tx&chl=f(x)
 [f-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5)
 [fxi]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)
+[f*x]: https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x)
+[Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)
 [p-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=p(-0.5)
 [px]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)
 [Xpx]: https://chart.apis.google.com/chart?cht=tx&chl=X~p(x)
@@ -136,16 +197,21 @@ Subbing in to the RHS of equation 5, we have:
 [E]: https://chart.apis.google.com/chart?cht=tx&chl=J
 [Ep]: https://chart.apis.google.com/chart?cht=tx&chl=J_p
 [exponent]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{(x_i-x_j)^2}{h^2}
-[to1] = https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-inf}^{inf}f(x)dx=1
+[to1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-inf}^{inf}f(x)dx=1
 [symmetric]: https://chart.apis.google.com/chart?cht=tx&chl=K(y)=K(-y)
 [diff]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{df(x)}{dh}
 [h0]: https://chart.apis.google.com/chart?cht=tx&chl=h>0
+[Ef-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(-0.5)
+[Kx-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{1}{h}K(\frac{x_i--0.5}{h})
+[decreasing_from_centre]: https://chart.apis.google.com/chart?cht=tx&chl={\forall}_{x_{i1},x_{i2}}:|x_{i1}-x_j|>|x_{i2}-x_j|{\Rightarrow}f(x_{i1})<f(x_{i2})
 
 [f_greater]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){>}p(-0.5)
 [f_lesser]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){<}p(-0.5)
 [biased_below]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(-0.5))<p(-0.5)
 [biased_general]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x))!=p(x)
+[one_shot]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)!=f^{*}(x)
 [low_bias]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x)){\approx}p(x)
+[bias_equal]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)=p(x)
 [var]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef(x)^2-(Ef(x))^2
 [var_rearrange]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)^2=(Ef(x))^2%2BVar(f(x))
 
@@ -159,11 +225,20 @@ Subbing in to the RHS of equation 5, we have:
 [e5.4]: https://chart.apis.google.com/chart?cht=tx&chl==p(x)^2-2p(x)Ef(x)%2B(Ef(x))^2%2BVar(f(x))
 [e5.5]: https://chart.apis.google.com/chart?cht=tx&chl==(p(x)-Ef(x))^2%2BVar(f(x))
 [e5.6]: https://chart.apis.google.com/chart?cht=tx&chl==Bias(f(x))^2%2BVar(f(x))
+[e6]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x_i)=\frac{1}{h}\int^{{\infty}}_{-{\infty}}p(x)K(\frac{x_i-x}{h})dx
+[e7]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i))^2
+[e8]: https://chart.apis.google.com/chart?cht=tx&chl=J=\frac{1}{2}\sum_{i=0}^{m}(f^{*}(x_i)-f(x_i))^2
+[e8.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i))-f(x_i))^2
+[deviation]:  https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x_i)-Ef^{*}(x_i)
+[Edeviation=0]:  https://chart.apis.google.com/chart?cht=tx&chl=E(f^{*}(x_i)-Ef^{*}(x_i))=0
+[e9]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(Ef^{*}(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i))-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e9.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
 Where m is a set of _training points_
 
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
+3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode
 
 **Old**
 The development of this algorithm is motivated by the need to model the distribution of ReLU inputs for neural networks. That said, I hypothesise it is broadly applicable for distribution estimation.
