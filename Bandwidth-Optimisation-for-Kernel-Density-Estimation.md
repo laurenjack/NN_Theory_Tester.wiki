@@ -145,13 +145,13 @@ We do not know ![Ef*x] either, but we can use ![f*x] as a crude estimate:
 
 ![e8.1]
 
-I say crude because given the high variance in ![f*x], i.e. ![one_shot]. In particular, the term in the second line is non-negligible with high variance: ![deviation]. Furthermore, this equation will just train to fit ![f*x]. However at each training step, let us construct ![f*x] from a different reference set. As minimising equation 8 in each batch, we are effectively minimising equation 7 over the course of training.
+![e8.2]
+
+I say crude because given the high variance in ![f*x], i.e. ![one_shot]. In particular, the term ![deviation] is non-negligible with high variance. Furthermore, this equation will just train to fit ![f*x]. However at each training step, let us construct ![f*x] from a different reference set. As minimising equation 8 in each batch, we are effectively minimising equation 7 over the course of training.
 
 ![e9]
 
-![e9.1]
-
-Under expectation ![Edeviation=0].That is, across multiple training runs the term is simply unbiased random noise. Recall that ![h] is constant, the algorithm only changes ![h] of ![fx]. So gradient descent will not spuriously work to minimise ![deviation].
+Under expectation ![Edeviation=0].That is, across multiple training runs the term is simply unbiased random noise. Recall that ![h] is constant, the algorithm only changes ![h] of ![fx]. So gradient descent will not work to minimise ![deviation].
 
 Therefore, as long as we use a fresh reference set for ![f*x] (that is different from that for ![fx]. We can use equation 8 to optimise h:
 
@@ -229,9 +229,10 @@ Back the truck up, did I just make ![h*] (which is supposed to be constant) depe
 [e7]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i))^2
 [e8]: https://chart.apis.google.com/chart?cht=tx&chl=J=\frac{1}{2}\sum_{i=0}^{m}(f^{*}(x_i)-f(x_i))^2
 [e8.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i))-f(x_i))^2
+[e8.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i)))^2
 [deviation]:  https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x_i)-Ef^{*}(x_i)
 [Edeviation=0]:  https://chart.apis.google.com/chart?cht=tx&chl=E(f^{*}(x_i)-Ef^{*}(x_i))=0
-[e9]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(Ef^{*}(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i))-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e9]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e9.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
 Where m is a set of _training points_
