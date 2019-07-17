@@ -137,11 +137,11 @@ I have at a high level, gone over what should be framed as a more rigorous proof
 
 We know that for a sufficiently small ![h=h*], ![low_bias]. Let ![f*x] be a kernel density estimator with such an ![h]. Furthermore, let ![h*] be fixed. We can approximate ![px] in equation 4:
 
-![e7]
+![e7]    (7)
 
 We do not know ![Ef*x] either, but we can use ![f*x] as a crude estimate:
 
-![e8]
+![e8]    (8)
 
 ![e8.1]
 
@@ -149,13 +149,27 @@ We do not know ![Ef*x] either, but we can use ![f*x] as a crude estimate:
 
 I say crude because given the high variance in ![f*x], i.e. ![one_shot]. In particular, the term ![deviation] is non-negligible with high variance. Furthermore, this equation will just train to fit ![f*x]. However at each training step, let us construct ![f*x] from a different reference set. As minimising equation 8 in each batch, we are effectively minimising equation 7 over the course of training.
 
-![e9]
+![e9]    (9)
 
-Under expectation ![Edeviation=0].That is, across multiple training runs the term is simply unbiased random noise. Recall that ![h] is constant, the algorithm only changes ![h] of ![fx]. So gradient descent will not work to minimise ![deviation].
+Under expectation over the reference set ![f*x], which we will denote with a subscript 2:
 
-Therefore, as long as we use a fresh reference set for ![f*x] (that is different from that for ![fx]. We can use equation 8 to optimise h:
+![Edeviation=0] 
 
-![e8].
+That is, across multiple training runs the term is simply unbiased random noise. However, we cannot forget about the term ![derivative]. This is a random variable, derived from the reference set for ![fx]. As long as the reference set ![f*x] is independent of that for ![fx], then equation 9 under expectation becomes:
+
+![e10]    (10)
+
+![e10.1]
+
+![e10.2] -- by the independence described above
+
+![e10.3]
+
+![e10.4] -- As the left hand term is not dependent on the reference set of ![f*x]
+
+Recall that ![h] is constant, the algorithm only changes ![h] of ![fx]. So gradient descent will not work to minimise ![deviation].
+
+Therefore, we can use equation 8 with each batch to optimise h, to minimise the loss in equation 7.
 
 ### Choosing h star ###
 
@@ -163,10 +177,26 @@ The question is what is an appropriate low bias choice of ![h*]. Too high and it
 
 Back the truck up, did I just make ![h*] (which is supposed to be constant) dependent on h. Yes, but instead of optimising w.r.t to ![h*] we instead treat it as an _exogenous_ parameter. That is, we insert it into the model as _if it were constant_. To put it in tensorflow terms, we **do not** express ![hc] in the graph for minimising equation 8. Rather ![h*] is a placeholder, we compute the value of ![hc] **outside** the graph and feed it to the placeholder. Note that from training step to training step, ![Edeviation=0] still because varying ![h]* star only influences the magnitude of ![deviation].
 
+Why does this work?
+
+We have demonstrated that by minimising equation 8 each training step, we minimise equation 7. Just like equation 4, equation 7 may be cast in terms of Bias and variance:
+
+![e11]
+
+![e11.1]
+
+![e11.2]
+
+ [bias*], as I am referring to the bias of ![fx] w.r.t. to ![Ef*x] rather than ![px]. As we train h, we trade-off minimisation of variance and [bias*]. Consider the following scenarios:
+
+**1. Very large ![h], [h_greater] and even [h*_greater]**
+In this case, even ![f*x] is a biased estimator. However it must be less biased than ![fx]. Crucially, ![Efx_not_equal_Ef*x] and the difference between them is larger than the negligible variance of ![fx].
+
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_optimal
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
 [h_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h>h_optimal
+[h*_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h^*>h_optimal
 [h_less]: https://chart.apis.google.com/chart?cht=tx&chl=h<h_optimal
 [h*]: https://chart.apis.google.com/chart?cht=tx&chl=h^*
 [hc]: https://chart.apis.google.com/chart?cht=tx&chl=h^*=ch
@@ -189,7 +219,9 @@ Back the truck up, did I just make ![h*] (which is supposed to be constant) depe
 [f-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5)
 [fxi]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)
 [f*x]: https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x)
+[Efx]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)
 [Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)
+[Efx_not_equal_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)=Ef^{*}(x)
 [p-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=p(-0.5)
 [px]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)
 [Xpx]: https://chart.apis.google.com/chart?cht=tx&chl=X~p(x)
@@ -204,6 +236,7 @@ Back the truck up, did I just make ![h*] (which is supposed to be constant) depe
 [Ef-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(-0.5)
 [Kx-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{1}{h}K(\frac{x_i--0.5}{h})
 [decreasing_from_centre]: https://chart.apis.google.com/chart?cht=tx&chl={\forall}_{x_{i1},x_{i2}}:|x_{i1}-x_j|>|x_{i2}-x_j|{\Rightarrow}f(x_{i1})<f(x_{i2})
+[derivative]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}
 
 [f_greater]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){>}p(-0.5)
 [f_lesser]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){<}p(-0.5)
@@ -214,6 +247,9 @@ Back the truck up, did I just make ![h*] (which is supposed to be constant) depe
 [bias_equal]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)=p(x)
 [var]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef(x)^2-(Ef(x))^2
 [var_rearrange]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)^2=(Ef(x))^2%2BVar(f(x))
+[bias_term]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef^*(x)-Ef(x)
+[variance_term]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=f(x)-Ef(x)
+[bias*]: https://chart.apis.google.com/chart?cht=tx&chl=Bias^{*}(f(x))
 
 [e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E\int_{-inf}^{inf}(p(x)-f(x))^2dx
 [e2]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{rh}\sum_{j=1}^{r}K(\frac{x_i-x_j}{h})
@@ -231,9 +267,22 @@ Back the truck up, did I just make ![h*] (which is supposed to be constant) depe
 [e8.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i))-f(x_i))^2
 [e8.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i)))^2
 [deviation]:  https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x_i)-Ef^{*}(x_i)
-[Edeviation=0]:  https://chart.apis.google.com/chart?cht=tx&chl=E(f^{*}(x_i)-Ef^{*}(x_i))=0
+[Edeviation=0]:  https://chart.apis.google.com/chart?cht=tx&chl=E_2(f^{*}(x_i)-Ef^{*}(x_i))=0
 [e9]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e9.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e10]: https://chart.apis.google.com/chart?cht=tx&chl=E_{2}\frac{{\partial}J}{{\partial}h}=E_{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.2]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-Ef^{*}(x_i))E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.3]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}0*E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.4]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e11]: https://chart.apis.google.com/chart?cht=tx&chl=EJ_p=\frac{1}{2}\sum_{i=0}^{m}E(E_2f^{*}(x_i)-f(x_i))^2
+[e11.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(E_2f^*(x)-Ef(x))^2%2BVar(f(x))
+[e11.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}Bias^{*}(f(x))^2%2BVar(f(x))
+
+
+[e110.5]: https://chart.apis.google.com/chart?cht=tx&chl=E_{2}\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e110.6]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i)%2BEf(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e110.7]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i))\frac{{\partial}f(x_i)}{{\partial}h}%2BE(f(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
 Where m is a set of _training points_
 
@@ -243,5 +292,13 @@ Where m is a set of _training points_
 
 **Old**
 The development of this algorithm is motivated by the need to model the distribution of ReLU inputs for neural networks. That said, I hypothesise it is broadly applicable for distribution estimation.
+
+![e110.5]
+
+![e110.6]
+
+![e110.7]
+
+The term on the left of the plus sign is the derivative of the bias, whereas the term on the right is that of the variance. At this point, I would like to stress that this expression is no different to the derivative for equation 4 (where ![px] is known), except we have ![Efx] where we would have ![px]. The exact magnitude of these terms depends on the interaction of the delta and the derivative of ![fx] w.r.t to ![h].    
 
 Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
