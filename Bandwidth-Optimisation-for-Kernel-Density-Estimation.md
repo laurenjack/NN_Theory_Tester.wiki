@@ -189,18 +189,31 @@ We have demonstrated that by minimising equation 8 each training step, we minimi
 
  [bias*], as I am referring to the bias of ![fx] w.r.t. to ![Ef*x] rather than ![px]. As we train h, we trade-off minimisation of variance and [bias*]. Consider the following scenarios:
 
-**1. Very large ![h], [h_greater] and even [h*_greater]**
-In this case, even ![f*x] is a biased estimator. However it must be less biased than ![fx]. Crucially, ![Efx_not_equal_Ef*x] and the difference between them is larger than the negligible variance of ![fx].
+**1. Very large ![h], ![h_greater] and even ![h*_greater]**
+In this case, even ![f*x] is a biased estimator. However it must be less biased than ![fx]. Crucially, ![Efx_not_equal_Ef*x] and the difference between them is larger than the negligible variance of ![fx]. So the algorithm works to reduce ![h] until we have case 2.
+
+**2. ![h_greater] but ![h*_less]**
+As above, ![Efx_not_equal_Ef*x] initially, but as h decreases they become more similar. As ![h] approaches ![h_optimal] the variance in equation 11 becomes more of a factor. The algorithm oscillates around the ![h] where the gradient for reducing ![bias*] is equal to that of increasing variance (just like if we optimised equation 4 directly). The only difference being that ![bias*] (w.r.t. to ![Ef*x]) is not the same as bias w.r.t ![px]. However at this point ![h*] is so small that ![px_approx_Ef*x], so ![bias*_approx_bias]. So the ![h] post-training will certainly be biased, but hypothesise this bias will be negligible: ![Eh_approx_h_optimal] (expectation across the batch and both reference sets)
+
+**3. Very small ![h], ![h*_less] and even ![h_less]**
+Just like if we were minimising equation 4 directly and ![h_less], the variance comes to dominate the loss. There is a negligible level of ![bias*]. ![h] increases to reach the oscillation described in case 2. A word of caution that I alluded to above, it is critical that c is not so small as to blow out the Variance in ![f*x]. We have already shown this variance is random noise (disappears under expectation over the second reference set). However for small c, and consequently small ![h] we are dealing with steep exponentials. Therefore variance is very high, the gradients come from a fat tailed distribution. With such an ![h*] the algorithm does nothing, but will extraordinarily large step with a small probability. I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm.
+
+### Empirical Validation ###
+While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would.
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
-[h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_optimal
+[h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=Eh{\approx}h_optimal
+[Eh_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_optimal
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
 [h_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h>h_optimal
 [h*_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h^*>h_optimal
 [h_less]: https://chart.apis.google.com/chart?cht=tx&chl=h<h_optimal
+[h*_less]: https://chart.apis.google.com/chart?cht=tx&chl=h^*<h_optimal
 [h*]: https://chart.apis.google.com/chart?cht=tx&chl=h^*
 [hc]: https://chart.apis.google.com/chart?cht=tx&chl=h^*=ch
 [c_bounds]: https://chart.apis.google.com/chart?cht=tx&chl=0<c<1
+[c=]: https://chart.apis.google.com/chart?cht=tx&chl=c=0.3
+[c=d]: https://chart.apis.google.com/chart?cht=tx&chl=c=\sqrt[d]{0.3}
 [h=h*]: https://chart.apis.google.com/chart?cht=tx&chl=h=h^*
 [h0.8]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.8
 [h0.08]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.08
@@ -221,7 +234,8 @@ In this case, even ![f*x] is a biased estimator. However it must be less biased 
 [f*x]: https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x)
 [Efx]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)
 [Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)
-[Efx_not_equal_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)=Ef^{*}(x)
+[Efx_not_equal_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)!=Ef^{*}(x)
+[px_approx_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=p(x){\approx}Ef^{*}(x)
 [p-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=p(-0.5)
 [px]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)
 [Xpx]: https://chart.apis.google.com/chart?cht=tx&chl=X~p(x)
@@ -250,6 +264,7 @@ In this case, even ![f*x] is a biased estimator. However it must be less biased 
 [bias_term]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef^*(x)-Ef(x)
 [variance_term]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=f(x)-Ef(x)
 [bias*]: https://chart.apis.google.com/chart?cht=tx&chl=Bias^{*}(f(x))
+[bias*_approx_bias]: https://chart.apis.google.com/chart?cht=tx&chl=Bias^{*}(f(x)){\approx}Bias(f(x))
 
 [e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E\int_{-inf}^{inf}(p(x)-f(x))^2dx
 [e2]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{rh}\sum_{j=1}^{r}K(\frac{x_i-x_j}{h})
