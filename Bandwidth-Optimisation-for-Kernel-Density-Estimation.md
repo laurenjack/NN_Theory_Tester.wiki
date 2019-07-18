@@ -199,14 +199,32 @@ As above, ![Efx_not_equal_Ef*x] initially, but as h decreases they become more s
 Just like if we were minimising equation 4 directly and ![h_less], the variance comes to dominate the loss. There is a negligible level of ![bias*]. ![h] increases to reach the oscillation described in case 2. A word of caution that I alluded to above, it is critical that c is not so small as to blow out the Variance in ![f*x]. We have already shown this variance is random noise (disappears under expectation over the second reference set). However for small c, and consequently small ![h] we are dealing with steep exponentials. Therefore variance is very high, the gradients come from a fat tailed distribution. With such an ![h*] the algorithm does nothing, but will extraordinarily large step with a small probability. I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm.
 
 ### Empirical Validation ###
-While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. I will select 2 distributions to test the efficacy of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians, with varying standard deviations. In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![fx] trained directly on ![px] and ![fx] trained by our algorithm. That is, we can statistically compare ![Ep] for both:
+While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. I will select 2 distributions to test the efficacy of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians, with varying standard deviations. In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![h] trained directly on ![px] and ![h] trained by our algorithm.
 
-![e4]
+In all our experiments, we use the exact same hyper-parameter configuration. The only difference to the [DensityConfiguration](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/distribution_estimation/distribution_configuration.py) are the changes made to change the data generated. Each run we train for 100 epochs using merely the sign the gradient of h, scaling the learning rate down in a staircase fashion. We draw 10,000 examples per run, the size of each reference set is set to ![r1000], and we use 100 examples per batch (see the training process above for a refresher). We repeat this process for 30 runs, and average over these 30 runs to obtain the sample mean and variance of h.
 
+### Modelling a Standard Normal Gaussian ###
 
+We run our algorithm - fitting to ![f*x], and then compute the standard error from the sample variance of ![h]. We then use this standard error to compare the sample mean of ![h] to ![h_optimal]. You can see the code for the experiment [here](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/experiment/estimate_standard_gaussian.py). The results from running this experiment are:
+
+Sample E(h) 0.263767869274
+Sample Var(h) [[ 0.00013883]]
+StandardError [[ 0.00215123]]
+
+The z_score - sample ![Eh] - ![h_optimal] over the standard error is about 1. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth, to within a good approximation of ![h_optimal]
+
+### Modelling a Mixture ###
+
+We generate a Gaussian mixture with means at -1.0, 0.0, 1.5 and 4.0, and a standard deviation for each of 0.5. Such a spacing of means produces ![px] in figure 8. We run our algorithm - fitting to ![f*x], then we fit directly to ![px]. We calculate the difference of sample means, and the standard error for this difference of means. You can see the code for the experiment [here](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/experiment/estimate_gaussian_mixture.py). The results from running this experiment are:
+
+mean f(x) - mean p(x): 0.00944282710552
+Standard Error for difference [[ 0.00413042]] 
+
+The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth and model ![px], just as well minimising equation 4 directly. 
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}
+[Eh]: https://chart.apis.google.com/chart?cht=tx&chl=Eh
 [Eh_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=Eh{\approx}h_{optimal}
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
 [h_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h>h_{optimal}
