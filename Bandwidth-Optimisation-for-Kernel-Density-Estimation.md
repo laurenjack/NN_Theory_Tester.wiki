@@ -208,7 +208,9 @@ In all our experiments, we use the exact same hyper-parameter configuration. The
 We run our algorithm - fitting to ![f*x], and then compute the standard error from the sample variance of ![h]. We then use this standard error to compare the sample mean of ![h] to ![h_optimal]. You can see the code for the experiment [here](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/experiment/estimate_standard_gaussian.py). The results from running this experiment are:
 
 Sample E(h) 0.263767869274
+
 Sample Var(h) [[ 0.00013883]]
+
 StandardError [[ 0.00215123]]
 
 The z_score - sample ![Eh] - ![h_optimal] over the standard error is about 1. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth, to within a good approximation of ![h_optimal]
@@ -218,6 +220,7 @@ The z_score - sample ![Eh] - ![h_optimal] over the standard error is about 1. Wh
 We generate a Gaussian mixture with means at -1.0, 0.0, 1.5 and 4.0, and a standard deviation for each of 0.5. Such a spacing of means produces ![px] in figure 8. We run our algorithm - fitting to ![f*x], then we fit directly to ![px]. We calculate the difference of sample means, and the standard error for this difference of means. You can see the code for the experiment [here](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/experiment/estimate_gaussian_mixture.py). The results from running this experiment are:
 
 mean f(x) - mean p(x): 0.00944282710552
+
 Standard Error for difference [[ 0.00413042]] 
 
 The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth and model ![px], just as well minimising equation 4 directly. 
@@ -321,21 +324,8 @@ The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. W
 [e110.6]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i)%2BEf(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e110.7]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i))\frac{{\partial}f(x_i)}{{\partial}h}%2BE(f(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
-Where m is a set of _training points_
-
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
-3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode
-
-**Old**
-The development of this algorithm is motivated by the need to model the distribution of ReLU inputs for neural networks. That said, I hypothesise it is broadly applicable for distribution estimation.
-
-![e110.5]
-
-![e110.6]
-
-![e110.7]
-
-The term on the left of the plus sign is the derivative of the bias, whereas the term on the right is that of the variance. At this point, I would like to stress that this expression is no different to the derivative for equation 4 (where ![px] is known), except we have ![Efx] where we would have ![px]. The exact magnitude of these terms depends on the interaction of the delta and the derivative of ![fx] w.r.t to ![h].    
+3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode   
 
 Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
