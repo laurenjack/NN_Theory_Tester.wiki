@@ -223,7 +223,17 @@ mean f(x) - mean p(x): 0.00944282710552
 
 Standard Error for difference [[ 0.00413042]] 
 
-The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth and model ![px], just as well minimising equation 4 directly. 
+The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth and model ![px], just as well minimising equation 4 directly.
+
+Figure 8:
+
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%208%20-%20fitting%20with%20algorithm.png)
+
+Figure 9: 
+
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/figure%209%20-%20fitting%20directly%20to%20px.png)
+
+Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) and the kernel density estimate (blue dots). The only difference being figure 8 was constructed from an ![h] trained by our algorithm, and figure 9 was constructed from an ![h] trained directly on ![px]. The main difference in these pictures isn't due to the algorithm, it's actually due to the difference in the 1000 reference set examples. (With hindsight I should have used the same reference set to graph each). Nevertheless, we can see they are both fine approximations given the size of the reference set.
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}
@@ -325,7 +335,9 @@ The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. W
 [e110.7]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i))\frac{{\partial}f(x_i)}{{\partial}h}%2BE(f(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
+
 2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
+
 3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode   
 
 Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
