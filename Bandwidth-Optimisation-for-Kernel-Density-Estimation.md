@@ -199,16 +199,20 @@ As above, ![Efx_not_equal_Ef*x] initially, but as h decreases they become more s
 Just like if we were minimising equation 4 directly and ![h_less], the variance comes to dominate the loss. There is a negligible level of ![bias*]. ![h] increases to reach the oscillation described in case 2. A word of caution that I alluded to above, it is critical that c is not so small as to blow out the Variance in ![f*x]. We have already shown this variance is random noise (disappears under expectation over the second reference set). However for small c, and consequently small ![h] we are dealing with steep exponentials. Therefore variance is very high, the gradients come from a fat tailed distribution. With such an ![h*] the algorithm does nothing, but will extraordinarily large step with a small probability. I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm.
 
 ### Empirical Validation ###
-While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would.
+While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. I will select 2 distributions to test the efficacy of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians, with varying standard deviations. In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![fx] trained directly on ![px] and ![fx] trained by our algorithm. That is, we can statistically compare ![Ep] for both:
+
+![e4]
+
+
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
-[h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=Eh{\approx}h_optimal
-[Eh_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_optimal
+[h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}
+[Eh_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=Eh{\approx}h_{optimal}
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
-[h_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h>h_optimal
-[h*_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h^*>h_optimal
-[h_less]: https://chart.apis.google.com/chart?cht=tx&chl=h<h_optimal
-[h*_less]: https://chart.apis.google.com/chart?cht=tx&chl=h^*<h_optimal
+[h_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h>h_{optimal}
+[h*_greater]: https://chart.apis.google.com/chart?cht=tx&chl=h^*>h_{optimal}
+[h_less]: https://chart.apis.google.com/chart?cht=tx&chl=h<h_{optimal}
+[h*_less]: https://chart.apis.google.com/chart?cht=tx&chl=h^*<h_{optimal}
 [h*]: https://chart.apis.google.com/chart?cht=tx&chl=h^*
 [hc]: https://chart.apis.google.com/chart?cht=tx&chl=h^*=ch
 [c_bounds]: https://chart.apis.google.com/chart?cht=tx&chl=0<c<1
