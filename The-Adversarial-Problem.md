@@ -1,25 +1,32 @@
-Adversarial Examples - The First Conception
-In the context of Neural Networks, the adversarial problem was originally described as a small and impercetible change to a correctly classified image, that resulted in a new highly confident misclassification. That is, an adversarial example was defined as a change made to an image (typically correctly classified), that satisfied the following properties:
+### Adversarial Examples - The First Conception ###
+In the context of Neural Networks, the adversarial problem was originally described as a small and imperceptible change to a correctly classified image, that resulted in a new highly confident misclassification (Szgedy et. al, 2013)<sup>1</sup>. That is, an adversarial example was defined as a modified image (that was correctly classified initially), that satisfied the following properties:
 
-Incorrect - The new classification by the network had to be incorrect.
-
-
-Highly Confident - The probability given by the softmax had to be high relative to the probability given for a correct prediction (otherwise, we could exclude the adversary using a simple confidence threshold)
+**1. Incorrect** - The new classification by the network had to be incorrect.
 
 
-Small - according to some distance metric in pixel space (e.g. euclidan distance)
+**2. Highly Confident** - The probability given by the softmax had to be high relative to the probability given for a correct prediction (otherwise, we could exclude the adversary using a simple confidence threshold)
 
 
-Imperceptible - To a human, in the sense that a human is unable to tell the difference between the original and the modified image.
+**3. Small** - according to some distance metric in pixel space (e.g. euclidan distance)
 
-For any adversarial definition 1 or 2 must hold, otherwise we wouldn’t have a problem. However the community is beginning to acknowledge that 3 and 4 aren’t important for the adversarial definition [2]. More generally, why should we characterise this problem in terms of a change to existing images? This, won’t help us during inference time and it doesn’t cut to the heart of the problem. So do we define an adversarial example as any highly confident misclassification? I think we need more than just 1  and 2. I outline a motivation for why below, proposing a (somewhat loose) definition.
 
-Softmax “Probabilites” you Reckon?
-There is nothing about the process of minimising the cross-entropy loss function (maximising the log of the MLE) that suggest that empirically valid probabilities should be produced by the softmax during inference time. In fact under a typical hyper-parameter configuration, the probabilities are ususally all far too close to 1 [].
+**4. Imperceptible** - To a human, in the sense that a human is unable to tell the difference between the original and the modified image.
 
-However, interpreting the softmax output as a relative confidence metric (rather than absolute) works remarkably well. Plot an ROC [] curve over the validation set for any neural network which obtains 90%+ accuracy on a given data set, you’ll find that the area under that ROC curve is remarkably close to 1. Perhaps this seems intuitive, but again it wasn’t clear apriori, that the cross-entropy softmax + training forumation was setup that it would produce ordinally valid confidence estimates. Futhermore, [3] has shown it is possible to calibrate these softmax probabilities to give valid absolute probabilites, for the validation / test set.
+(I've filled in the blanks here, the authors didn't provide a strict definition but I believe they would agree they held this loose conception).
 
-Futhermore, given an image of uniform random pixels (so know corrrect class) a confident (mis)classification is highly unlikely []. In fact, we can reject the classifications of most of the pixel-space. This is probabbly why researchers such as Ian Godfellow, now conceive adversaries as a security problem [] rather than a natural world phenomenom. That is, the distributions encountered in the wild are unlikely to generate natural adverseries. I still think this is an open question, work like [] [] seems to suggest it might be possible.
+For any definition of the adversarial problem, 1 or 2 must hold, otherwise we wouldn’t have a problem. However the community is beginning to acknowledge that 3 and 4 aren’t important for an adversarial definition (Brown, 2018)<sup>2</sup>. There is no use in limiting ourselves to small and imperceptible modifications. A neural network at inference time has no human helper, so it's just as screwed by large perceptible changes. More generally, why should we characterise this problem in terms of a change to existing images? This, won’t help us during inference time and it doesn’t cut to the heart of the problem.
+
+In that case, do we simply define an adversarial example as any example with a highly confident misclassification? I think we need more than just 1  and 2. I outline a motivation for why below, proposing a loose definition.
+
+### Softmax “Probabilities” you Reckon? ###
+
+There is nothing about the process of minimising the cross-entropy loss function (maximising the log of the MLE) that suggest that empirically valid probabilities should be produced by the softmax during inference time. In fact, when a neural network is trained under a typical hyper-parameter configuration, the probabilities are usually all far too close to 1.
+
+However, interpreting the softmax output as a relative confidence metric (rather than absolute) works remarkably well. Plot an ROC curve over the validation set for any neural network (which obtains 90%+ accuracy on a given validation set), and you’ll find that the area under that ROC curve is remarkably close to 1. Perhaps this seems intuitive, but again its not clear apriori, that the cross-entropy softmax + training formulation should produce confidence estimates that are valid in a **relaitve/ordinal** sense. 
+
+Futhermore, (Guo, 2017)<sup>3</sup> has shown it is possible to calibrate these softmax probabilities using a single scalar parameter T, to give valid probabilities, for the validation / test set. That is, for all the examples where the calibrated network outputs 0.7 - 0.75 as it's softmax probability, 70 - 75% of such examples are correct.
+
+If that wasn't good enough already, take an image of uniform random pixels (so no correct class). With such an image, a confident (mis)classification is highly unlikely[]. In fact, if we consider all possible images in the pixel space, we can reject the classification of nearly all of these images. This is perhaps part of the reason why researchers such as (Goodfellow, 2019)<sup>4</sup>, now conceive adversaries as a security problem [] rather than a natural world phenomenon. The question is, are distributions encountered in the wild are likely to generate natural adversaries? I still think this is an open question, work like (Engstrom, 2018)<sup>5</sup> suggests it might be possible. Consider figure 7 from (Engstrom, 2018)<sup>5</sup>. While the angle-space is non-convex in terms of generating an adversary, large rotations (30 degrees) produce adversaries at a high rate. It is not inconceivable something like this could happen in the wild.
 
 So adversaries cover a small part of the input-space, and are possibly only a problem under a deliberate attack. We still haven’t extended the definition beyond 1) and 2), but we’ll get to this below.
 
@@ -57,4 +64,14 @@ We then define an adversarial example, as one which lies markedly outside these 
 
 What about incorrect examples within the bounds of the ReLU’s. I argue that we should view these in a different light. These are examples that aren’t due to an absurd use of the inputs of a ReLU but rather an incoherent model. Let us call such examples pathological examples, in model predictions that are incorrect. I would hypothesise that the spurious wolf categorised by snow would fall into this category.
 
-The goal is to identify a way to find these bounds. Having identified them, we should be able to thwart all adversarial examples. 
+The goal is to identify a way to find these bounds. Having identified them, we should be able to thwart all adversarial examples.
+
+1. Christian Szegedy, Wojciech Zaremba, Ilya Sutskever, Joan Bruna, Dumitru Erhan, Ian Goodfellow, Rob Fergus - 2013 - Intriguing properties of neural networks: https://arxiv.org/abs/1312.6199
+
+2. Tom B. Brown, Nicholas Carlini, Chiyuan Zhang, Catherine Olsson, Paul Christiano, Ian Goodfellow - 2018 - Unrestricted Adversarial Examples: https://arxiv.org/abs/1809.08352
+
+3. Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger - 2017 - On Calibration of Modern Neural Networks - https://arxiv.org/abs/1706.04599
+
+4. Ian Goodfellow, Lex Friedman - 2019 - Generative Adversarial Networks (GANs) | MIT Artificial Intelligence (AI) Podcast: https://www.youtube.com/watch?v=Z6rxFNMGdn0
+
+5. Logan Engstrom, Brandon Tran, Dimitris Tsipras, Ludwig Schmidt, Aleksander Madry - 2018 - A Rotation and a Translation Suffice: Fooling CNNs with Simple Transformations: https://arxiv.org/abs/1712.02779
