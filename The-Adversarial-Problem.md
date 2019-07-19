@@ -3,12 +3,9 @@ In the context of Neural Networks, the adversarial problem was originally descri
 
 **1. Incorrect** - The new classification by the network had to be incorrect.
 
-
 **2. Highly Confident** - The probability given by the softmax had to be high relative to the probability given for a correct prediction (otherwise, we could exclude the adversary using a simple confidence threshold)
 
-
 **3. Small** - according to some distance metric in pixel space (e.g. euclidan distance)
-
 
 **4. Imperceptible** - To a human, in the sense that a human is unable to tell the difference between the original and the modified image.
 
@@ -62,9 +59,19 @@ On the other hand, do pathological exist? I hypothesise the following example fr
 
 So is the image of just snow inside the networks generalisation manifold? In terms of the rules formed by the network, in making the classification, the model clearly doesn't pay attention to dog pixels, so yes (according to the way I have defined it above) the "just snow pic" **does** lie within the generalisation manifold. However it's not inconceivable that someone could develop a manifold finding algorithm that would reject anything without a big blob of wolf pixels. 
 
-That said there are pathological examples that would be impossible to detect, mis labelled test data being an obvious candidate. Another example is a spurious proxy example. Consider the original fi
+That said, there are pathological examples that would be impossible to detect, mis labelled test data being an obvious case. Another case of pathological examples is model where a spurious proxy variable is involved. Consider the original Philips curve (Phillips, 1958)<sup>9</sup>. This curve depicted the **empirical**, positive relationship between employment and inflation (or rather inverse relationship between unemployment and inflation). In the 1960's and early 1970's central banks around the globe were confident of they could exploit this relationship, feeling they could obtain low unemployment for moderate to high inflation. This relationship broke down in the 1970's, a pathological example appeared on the generalisation manifold. Amongst the other high inflation data points, there was now a example with high unemployment. (The input space is the range of inflation rates, as this is a regression problem).
 
-I hypothesise the network has the snow image on it's generalisation manifold. That is, it weights the distance between correct examples (with wolves) in them as small because it has not learnt to weight wolves at all.
+Dealing with pathological examples, asks us to to grapple with bigger problems such as the problem of induction. However, I believe adversaries are within our immediate reach.
+
+To conclude, adversarial examples are examples which are
+
+ **1. Incorrect** - The new classification by the network had to be incorrect.
+
+**2. Highly Confident** - The probability given by the softmax had to be high relative to the probability given for a correct prediction (otherwise, we could exclude the adversary using a simple confidence threshold)
+
+**3. Lie Outside the Generalisation Manifold** - As defined by the approximate rules learned by the composition of relevant ReLU's in the network.
+
+
 
 2) I would conjecture that 
 
