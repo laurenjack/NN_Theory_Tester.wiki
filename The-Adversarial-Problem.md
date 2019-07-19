@@ -38,17 +38,24 @@ Consider an individual ReLU that plays a part in this generalisation. It is alre
 
 Here is a simple example to drive the point home. Consider a ReLU with 2 inputs. Suppose one of the rule required in the program the network learns is that two inputs need to be present then fire, otherwise don't fire. The network encounters the data shown in figure 1 below. The blue and black points are from training examples (feed from the previous layer). You can se the network is able to learn this rule with a single ReLU (and let's suppose it does). The ReLU boundary wz = 0 is given by the diagonal line, whereas the thick blue arrow indicates where wz > 0. 
 
-The exact pre-image for which this ReLU generalises for is an open problem, perhaps it is a single contiguous region containing all black and blue inputs, or a a union of a few regions. At any rate, whatever pre-image we'd come up with, we would not have one containing the adversarial red point. This point abuses the linearity of the ReLU, making a single input large. The point I'm trying to make is, if we had "reasonable" pre-image the advesary would be reasonably simple to detect.
+The exact pre-image for which this ReLU generalises for is an open problem, perhaps it is a single contiguous region containing all black and blue inputs, or a a union of a few regions. At any rate, whatever pre-image we'd come up with, we would not have one containing the adversarial red point. This point abuses the linearity of the ReLU, making a single input large. The point I'm trying to make is, if we had "reasonable" pre-image the adversary would be simple to detect.
 
+After all, consider MNIST and an adversarial 3 turned 7. There many attacks such as (Carlini, 2016)<sup>7</sup> that will reliably fool a network into thinking a 3 is a 7 (unless explicitly defended against). Yet there must be (I think) some tight manifold of 7's (union of regions), that the network generalises for, for which the perturbed 3 is very far away from. Whatever the size of the perturbation, unless it really turns the 3 into a 7.
 
 
 Figure 1:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Advesrial_2D.png)
 
+Flipping this around, what do do non-adversaries that are incorrect and highly confident look like? We call these pathological examples, examples on the generalisation manifold that a incorrect and highly confident. Figure 2 reverts to our simple example, showing the misclassified point in red once again. In this case, it's not that the structure of the model is being abused, but rather the model is flat out wrong. One can always draw a tighter generalisation manifold and call this an adversary too, but having distinction is pragmatic for the following reasons:
+
+1) There exists examples for some data sets that demonstrate the model really is flawed, rather than being an example that abuse the model structure. Take the example in (Ribeiro, 2016)<sup>8</sup>. Wolves are incorrectly classified based upon snow being present, an image of just snow leads to a confident wolf misclassification. In such a case, I hypothesise the network has the snow image on it's generalisation manifold. That is, it weights the distance between correct examples (with wolves) in them as small because it has not learnt to weight wolves at all.
+
+2) I would conjecture that 
+
 These particular pre-images taken together define the actual model the neural network has learned. Examples that generate ReLU inputs widely outside this pre-image should be thought of as outside the predictive pre-image of the entire network.
 
-I would define an advesarial example, as a highly confident misclassification where the inputs to each ReLU is outside it’s well outside it’s corresponding pre-image.  Let me put it this way. There is a particular predictive pre-image, where the network has learnt a model. It is the examples that lie outside that pre-image, i.e. outside the model, which exploits (deliberately or naturally) the ReLU’s structure to produce highly confident misclassifications.
+I would define an adversarial example, as a highly confident misclassification where the inputs to each ReLU is outside it’s well outside it’s corresponding pre-image.  Let me put it this way. There is a particular predictive pre-image, where the network has learnt a model. It is the examples that lie outside that pre-image, i.e. outside the model, which exploits (deliberately or naturally) the ReLU’s structure to produce highly confident misclassifications.
 
 This definition is terribly fuzzy. For starters, each ReLU. Does this mean all of them? What about ReLU’s that are irrelevant to the final classification? Is it a certain number of ReLU’s that need to have input’s outside their pre-image? Secondly, what defines this pre-image? All I’ve done is loosely connect it to the training data, and said it generalises to the validation data. We need these concepts to be well defined.
 
@@ -90,3 +97,7 @@ The goal is to identify a way to find these bounds. Having identified them, we s
 5. Logan Engstrom, Brandon Tran, Dimitris Tsipras, Ludwig Schmidt, Aleksander Madry - 2018 - A Rotation and a Translation Suffice: Fooling CNNs with Simple Transformations: https://arxiv.org/abs/1712.02779
 
 6. Ian J. Goodfellow, Jonathon Shlens, Christian Szegedy - 2014 - Explaining and Harnessing Adversarial Examples: https://arxiv.org/abs/1412.6572
+
+7. Nicholas Carlini, David Wagner - 2016 - Towards Evaluating the Robustness of Neural Networks
+
+8. Marco Tulio Ribeiro, Sameer Singh, Carlos Guestrin - 2016 - "Why Should I Trust You?": Explaining the Predictions of Any Classifier - https://arxiv.org/abs/1602.04938
