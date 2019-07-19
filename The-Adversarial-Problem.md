@@ -34,7 +34,17 @@ So adversaries cover a small part of the input-space, and are possibly only a pr
 
 The fact that a network successfully trains on the training set, and is able to produce the correct outputs for a validation set, leads us to conclude the network can generalise (obviously). When we say generalise, we mean the network produces the correct output, for  the **union of a set of contiguous regions** in the input space (network domain), i.e. over a **particular (unknown) pre-image**.
 
-Consider an individual ReLU that plays a part in this generalisation. It is already clear from our discussion above, that each ReLU can’t possibly generalise across it’s entire input space. That is to say, whatever rule the ReLU learned, it is highly unlikely that rule **was literally unbounded linear function where wz > 0**. Rather, the ReLU is **only valid for a particular pre-image** of it’s input space, as determined indirectly by the training data it encountered. (Goodfellow, 2014)<sup>6</sup> discuss this issue more specifically, pointing to the unbounded linearity of ReLU’s as ripe for adversarial abuse.
+Consider an individual ReLU that plays a part in this generalisation. It is already clear from our discussion above, that each ReLU can’t possibly generalise across it’s entire input space. That is to say, whatever rule the ReLU learned, it is highly unlikely that rule **was exactly an unbounded linear function where wz > 0**. Rather, the ReLU is **only valid for a particular pre-image** of it’s input space, as determined indirectly by the training data it encountered. (Goodfellow, 2014)<sup>6</sup> discuss this issue more specifically, pointing to the unbounded linearity of ReLU’s as ripe for adversarial abuse.
+
+Here is a simple example to drive the point home. Consider a ReLU with 2 inputs. Suppose one of the rule required in the program the network learns is that two inputs need to be present then fire, otherwise don't fire. The network encounters the data shown in figure 1 below. The blue and black points are from training examples (feed from the previous layer). You can se the network is able to learn this rule with a single ReLU (and let's suppose it does). The ReLU boundary wz = 0 is given by the diagonal line, whereas the thick blue arrow indicates where wz > 0. 
+
+The exact pre-image for which this ReLU generalises for is an open problem, perhaps it is a single contiguous region containing all black and blue inputs, or a a union of a few regions. At any rate, whatever pre-image we'd come up with, we would not have one containing the adversarial red point. This point abuses the linearity of the ReLU, making a single input large. The point I'm trying to make is, if we had "reasonable" pre-image the advesary would be reasonably simple to detect.
+
+
+
+Figure 1:
+
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Advesrial_2D.png)
 
 These particular pre-images taken together define the actual model the neural network has learned. Examples that generate ReLU inputs widely outside this pre-image should be thought of as outside the predictive pre-image of the entire network.
 
