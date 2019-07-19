@@ -16,7 +16,7 @@ In the context of Neural Networks, the adversarial problem was originally descri
 
 For any definition of the adversarial problem, 1 or 2 must hold, otherwise we wouldn’t have a problem. However the community is beginning to acknowledge that 3 and 4 aren’t important for an adversarial definition (Brown, 2018)<sup>2</sup>. There is no use in limiting ourselves to small and imperceptible modifications. A neural network at inference time has no human helper, so it's just as screwed by large perceptible changes. More generally, why should we characterise this problem in terms of a change to existing images? This, won’t help us during inference time and it doesn’t cut to the heart of the problem.
 
-In that case, do we simply define an adversarial example as any example with a highly confident misclassification? I think we need more than just 1  and 2. I outline a motivation for why below, proposing a loose definition.
+In that case, do we simply define an adversarial example as any example with a highly confident misclassification? I think we need more than just 1.  and 2. I outline a motivation for why below, proposing a loose definition.
 
 ### Softmax “Probabilities” you Reckon? ###
 
@@ -28,12 +28,15 @@ Futhermore, (Guo, 2017)<sup>3</sup> has shown it is possible to calibrate these 
 
 If that wasn't good enough already, take an image of uniform random pixels (so no correct class). With such an image, a confident (mis)classification is highly unlikely[]. In fact, if we consider all possible images in the pixel space, we can reject the classification of nearly all of these images. This is perhaps part of the reason why researchers such as (Goodfellow, 2019)<sup>4</sup>, now conceive adversaries as a security problem [] rather than a natural world phenomenon. The question is, are distributions encountered in the wild are likely to generate natural adversaries? I still think this is an open question, work like (Engstrom, 2018)<sup>5</sup> suggests it might be possible. Consider figure 7 from (Engstrom, 2018)<sup>5</sup>. While the angle-space is non-convex in terms of generating an adversary, large rotations (30 degrees) produce adversaries at a high rate. It is not inconceivable something like this could happen in the wild.
 
-So adversaries cover a small part of the input-space, and are possibly only a problem under a deliberate attack. We still haven’t extended the definition beyond 1) and 2), but we’ll get to this below.
+So adversaries cover a small part of the input-space, and are possibly only a problem under a deliberate attack. We still haven’t extended the definition beyond 1. and 2., but we’ll get to this below.
 
-Domains and PreImages - Whole Networks and Individual ReLUs
-The fact that a network successfully trains on the preimage that is the training set, and is able to produce the correct outputs for a validation set, leads us to conclude the network can generalise (obviously). When we say generalise, we mean it produces the correct output, for a set of contigious regions in the input space (network domain), i.e. over a particular (unknown) pre-image.
+### Domains and PreImages - Whole Networks and Individual ReLUs ###
 
-Consider an individual ReLU that plays a part in this generalisation. It is already clear from our discussion above, that each ReLU can’t possibly generalise across it’s entire input space. That is to say, whatever rule was learned, it is highly unlikely that it was an unbounded linear function where wz > 0. Rather, the ReLU is only valid for a particular pre-image of it’s input space, as determined by the training data it encountered []. Goodfellow et al. [] discuss this issue, pointing to the unbounded linearity of ReLU’s as ripe for adversarial abuse. These pre-images taken together define the actual model the neural network has learned. Examples that generate ReLU inputs widely outside this pre-image should be thought of as outside the predictive pre-image of the entire network.
+The fact that a network successfully trains on the training set, and is able to produce the correct outputs for a validation set, leads us to conclude the network can generalise (obviously). When we say generalise, we mean the network produces the correct output, for  the **union of a set of contiguous regions** in the input space (network domain), i.e. over a **particular (unknown) pre-image**.
+
+Consider an individual ReLU that plays a part in this generalisation. It is already clear from our discussion above, that each ReLU can’t possibly generalise across it’s entire input space. That is to say, whatever rule the ReLU learned, it is highly unlikely that rule **was literally unbounded linear function where wz > 0**. Rather, the ReLU is **only valid for a particular pre-image** of it’s input space, as determined indirectly by the training data it encountered. (Goodfellow, 2014)<sup>6</sup> discuss this issue more specifically, pointing to the unbounded linearity of ReLU’s as ripe for adversarial abuse.
+
+These particular pre-images taken together define the actual model the neural network has learned. Examples that generate ReLU inputs widely outside this pre-image should be thought of as outside the predictive pre-image of the entire network.
 
 I would define an advesarial example, as a highly confident misclassification where the inputs to each ReLU is outside it’s well outside it’s corresponding pre-image.  Let me put it this way. There is a particular predictive pre-image, where the network has learnt a model. It is the examples that lie outside that pre-image, i.e. outside the model, which exploits (deliberately or naturally) the ReLU’s structure to produce highly confident misclassifications.
 
@@ -75,3 +78,5 @@ The goal is to identify a way to find these bounds. Having identified them, we s
 4. Ian Goodfellow, Lex Friedman - 2019 - Generative Adversarial Networks (GANs) | MIT Artificial Intelligence (AI) Podcast: https://www.youtube.com/watch?v=Z6rxFNMGdn0
 
 5. Logan Engstrom, Brandon Tran, Dimitris Tsipras, Ludwig Schmidt, Aleksander Madry - 2018 - A Rotation and a Translation Suffice: Fooling CNNs with Simple Transformations: https://arxiv.org/abs/1712.02779
+
+6. Ian J. Goodfellow, Jonathon Shlens, Christian Szegedy - 2014 - Explaining and Harnessing Adversarial Examples: https://arxiv.org/abs/1412.6572
