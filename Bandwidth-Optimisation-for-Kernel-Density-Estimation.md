@@ -1,4 +1,6 @@
-This post assumes familiarity with Kernel Density Estimation. If you are unfamiliar, I highly recommend Silverman's book on the subject (Silverman, 1986)^1^. However if you're short on time, a quick Wikipedia page refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia.
+At a high level, this post describes an algorithm I came up with for bandwidth optimisation for Kernel Density Estimation. I tackled this problem as part of a wider goal to model the distribution of activations within a neural network, particularly for the purpose adversarial detection. The algorithm is fairly general, assuming very little about the probability distribution being modelled. The code for this project can be found [here](https://github.com/laurenjack/NN_Theory_Tester/tree/master/src/distribution_estimation). The implementation is multivariate, although the description here details the univariate case. I've had success modelling low-dimensional distributions ![d5] or [d10], but I'm currently grappling with the challenges of Kernel Density Estimation at higher dimensions (I'll add my thoughts on this later). 
+
+This post assumes familiarity with Kernel Density Estimation. If you are unfamiliar, I highly recommend Silverman's book on the subject (Silverman, 1986)<sup>1</sup>. However if you're short on time, a quick Wikipedia page refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia.
 
 Kernel Density Estimation is appealing as a probability density estimation technique for the following (overlapping) reasons:
 
@@ -258,6 +260,8 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [r]: https://chart.apis.google.com/chart?cht=tx&chl=r
 [r1000]: https://chart.apis.google.com/chart?cht=tx&chl=r=1000
 [d]: https://chart.apis.google.com/chart?cht=tx&chl=d
+[d5]: https://chart.apis.google.com/chart?cht=tx&chl=d=5
+[d10]: https://chart.apis.google.com/chart?cht=tx&chl=d=10
 [x]: https://chart.apis.google.com/chart?cht=tx&chl=x
 [x0.5]: https://chart.apis.google.com/chart?cht=tx&chl=x=-0.5
 [X]: https://chart.apis.google.com/chart?cht=tx&chl=X
