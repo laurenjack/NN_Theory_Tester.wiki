@@ -134,7 +134,11 @@ Figure 6:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%206%20-%20Single%20Kernel%20high%20bias.png)
 
-![Ef-0.5] is the integral of the product of the red and blue curve. ![Kx-0.5] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, therefore its biased from below: ![biased_below]
+![Ef-0.5] is the integral of the product of the red and blue curve. ![Kx-0.5] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, therefore its biased from below:
+
+![biased_below]
+
+In general, ![fxi] is weighted to heavily by ![px] values further from ![xi] 
 
 Figure 7:
 
