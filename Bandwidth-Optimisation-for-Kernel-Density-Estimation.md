@@ -55,7 +55,7 @@ Over a set of ![m] _training points_, each denoted by ![xi]. Notice that ![px] i
 
 ### 3 The Bias Variance Trade-Off ###
 
-We come know to the crux of the difficulty of bandwidth estimation, the bias-variance tradeoff. I'll introduce this trade-off in the context of Kernel Density estimation, demonstrating the concept both visually and mathematically.
+We come now to the crux of the difficulty with bandwidth optimisation, the bias-variance tradeoff. I'll introduce this trade-off in the context of Kernel Density estimation, demonstrating the concept both visually and mathematically.
 
 Consider a standard Normal Distribution, in particular I'd like you to think about the black point ![x0.5].
 
@@ -63,7 +63,7 @@ Figure 1:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%201%20-%20Standard%20Normal%20Distribution.png)
 
-The standard normal ![px] (in blue) can be modelled by a Kernel Density Estimate ![f(x)] (in red). We'll construct ![fx] with a 1000 reference points, i.e. ![r1000]. In figure 2, we choose the analytically optimal h for a Gaussian distribution. This is derived by (Silverman, 1986)<sup>1</sup>:
+Looking at figure 2, the standard normal ![px] (in blue) can be modelled by a Kernel Density Estimate ![fx] (in red). We've construct ![fx] with a 1000 reference points, i.e. ![r1000] and we've choose the analytically optimal h for a standard normal distribution. This was derived by (Silverman, 1986)<sup>1</sup>:
 
 ![h_equation]
 
@@ -73,14 +73,14 @@ Figure 2:
 
 As you can see in figure 2, ![fx] is a very good approximation of ![px]. The exact shape depends on the particular set of reference examples, but ![h_optimal] will minimise the **expected** error.
 
-What if  we set ![h_greater]? Let ![h0.8], this will generate a kernel density estimate with low variance,
+What if  we set ![h_greater] ? Let ![h0.8], this will generate a kernel density estimate with low variance,
 but **high bias**.
 
 Figure 3:
 
 ![](https://github.com/laurenjack/NN_Theory_Tester/blob/master/chart_images/Figure%203%20-%20KDE%20with%20High%20Bias%20h.png)
 
-![h0.8] makes each kernel very wide, given the number of samples ![r1000]. Too many Kernels have a small impact on ![f-0.5]. Therefore, for nearly all reference sets, ![f-0.5] is lower than ![p-0.5]. That is:
+Given the number of samples (![r1000]), ![h0.8] makes each kernel very wide. Too many Kernels have a small impact on ![f-0.5]. Therefore, for nearly all reference sets, ![f-0.5] is lower than ![p-0.5]. That is:
 
 ![biased_below]
 
@@ -134,7 +134,7 @@ Figure 6:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%206%20-%20Single%20Kernel%20high%20bias.png)
 
-![Ef-0.5] is the integral of the product of the red and blue curve. ![Kx-0.5] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, ![biased_below]
+![Ef-0.5] is the integral of the product of the red and blue curve. ![Kx-0.5] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, therefore its biased from below: ![biased_below]
 
 Figure 7:
 
