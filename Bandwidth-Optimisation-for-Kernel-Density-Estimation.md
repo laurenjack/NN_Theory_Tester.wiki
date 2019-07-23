@@ -156,7 +156,7 @@ The literature pertaining to kernel density estimation developed primarily in th
 
 **Least Squares Cross Validation (LSCV)**
 
-LSCV is an intuitive idea first proposed by (Rudemo, 1982)<sup>5</sup> Consider minimising the integrated square error:
+LSCV is an intuitive idea first proposed by (Rudemo, 1982)<sup>5</sup> Let us minimise the integrated square error:
 
 ![e12]
 
@@ -166,13 +166,13 @@ As ![px] is a constant and f(x) is always positive, it is easy to see this is th
 
 ![e12.2]
 
-The only unknown is ![px], but we can convert to the empirical form:
+The only unknown is ![px], but we can convert this equation to a known empirical form, where we take ![n] samples of ![fx] to emulate ![px].
 
 ![e12.3]
 
 Where ![fx-i] is the leave one one Kernel Density Estimate, i.e. the point ![xi] is left out (otherwise ![xi] would use itself as a reference). ![Loss_2] is then minimised, to find ![h_LSCV].
 
-The bandwidth's found under Least Squares cross validation are often too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> or a more thorough analysis (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] is slightly overfits against all other reference points. There have been more recent adjustments that remedy the problem somewhat (), but the author still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
+The bandwidth's found under Least Squares cross validation are often too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> for an example, or a more thorough analysis (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] is slightly overfits against all other reference points. There have been more recent adjustments that remedy the problem somewhat (), but the author still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
 
 **Plug in Methods** 
 
@@ -402,6 +402,8 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 5. Mats Rudemo 1982 - Empirical Choice of Histograms and Kernel Density Estimators - https://www.jstor.org/stable/4615859?seq=1#page_scan_tab_contents
 
 6. Jeffrey S. Simonoff - Smoothing Methods in Statistics - https://www.springer.com/gp/book/9780387947167
+
+7. David W. Scott and George R. Terrell 1987 - Biased and Unbiased Cross-Validation in Density Estimation - https://www.researchgate.net/publication/224817408_Biased_and_Unbiased_Cross-Validation_in_Density_Estimation
 
 8. 4. Simon J Sheather and Chris Jones 1991 - A reliable data-based bandwidth selection method for kernel density estimation - http://oro.open.ac.uk/28316/ 
 
