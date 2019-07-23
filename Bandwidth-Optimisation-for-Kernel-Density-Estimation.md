@@ -49,17 +49,7 @@ We cannot minimise equation 1 directly. We introduce the empirical loss function
 
 Over a set of ![m] _training points_, each denoted by ![xi]. Notice that ![px] is still present. Obviously we don't know what ![px] is so this equation can't be used for estimation, but bear with me. It will be useful to keep ![px] in the equation for now, as it will simplify the discussion of the training procedure and provide a nice stepping stone to the final loss function ![E].
 
-### 3 The training procedure - minimising ![Ep] ###
-
-In this section, we consider a fitting ![fx] direct to ![px]. While this is useless in the wild, it will set up the context for developing an algorithm where ![px] is unknown.
-
-Suppose we draw n points from an i.i.d random variable ![capitalX], where ![capitalX] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
-
-We optimise equation four using equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each epoch, the reference sets and mini-batches are drawn randomly from the n examples. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor at multiple point during the training (i.e. in staircase fashion).
-
-For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex in ![h] (we will discuss this more in the section below), see (Parzen, 1962)<sup>3</sup> section 4A. Therefore, the training procedure described above is reliable way of reaching the global minimum for equation 4. Empirically, this algorithm reliably reaches the global minima on all distributions I have have tried (see section 7 for examples).
-
-### 4 The Bias Variance Trade-Off ###
+### 3 The Bias Variance Trade-Off ###
 
 We come know to the crux of the difficulty of bandwidth estimation, the bias-variance tradeoff. I'll introduce this trade-off in the context of Kernel Density estimation, demonstrating the concept both visually and mathematically.
 
@@ -146,9 +136,89 @@ Figure 7:
 
 Recall the first three properties we specified for our choice of Kernel at the start of this chapter. Given those (particularly 3.), as we scale h down the weights become more pronounced for points closer to ![x0.5] and less pronounced further away. As ![h_infty] ![bias_equal]
 
-Can we say that reducing ![h] for any pdf ![px], will always result in a lower bias? That is, given any pdf ![px] is the Bias convex in ![h]?. No, local minima exist but we can specify where. Local minima exist for large ![h], so large that the Kernel stretches across multiple modes of ![px]. In these instances, the bias is lower if h smooths over genuine modes rather
+### Formalising ### 
 
-I have at a high level, gone over what should be framed as a more rigorous proof. However if you accept the above reasoning is correct, we are ready to derive a algorithm to optimise ![h].
+Here is a more formal argument which is somewhat similar to the one made above. It was initially made by (Parzen, 1962)<sup>3</sup> in section 4A, but is detailed more clearly in Silverman's book (Silverman, 1986)<sup>. We must assume the following (all true for Gaussian kernels):
+
+1. ![to1]
+
+2. ![xdx]
+
+3. ![x2dx] 
+
+Let us return to equation 5:
+
+![e5.7]
+
+The Bias is given by:
+
+![bias_proof]
+
+![bias_proof1]
+
+![bias_proof2]
+
+Let us now apply a change of variables, ![change_of_variables]
+
+![bias_proof3]
+
+Now we can express ![px] using a taylor series expansion. We will assume that all higher order terms are approximately zero, which is a reasonable assumption for small h, unless we have a underlying pdf ![px] with very high nth order derivatives:
+
+![taylor_series]
+
+Subbing into the expression for the bias, ![px] cancels and we can remove the first order term due to the symmetry of the Gaussian kernel:
+
+![bias_proof4] 
+
+![bias_proof5]
+
+![bias_proof6]
+
+![bias_proof7]
+
+Where ![k2] is a constant (equal to 1 with Gaussian kernels). We can see that the bias is increasing in h, independent of the size of the reference set !r.
+
+We can perform a similar line of analysis, to derive an expression for the variance. Provided ![h] is small and ![r] is large we have:
+
+![var_proof]
+
+Demonstrating that h is decreasing in the variance.
+
+Taking these expressions for bias and variance, and substitute them back into the loss function (now the Asymptotic Mean Integrated Square Error). one can now differentiate with respect to h and find a closed form expression. ![h_AMISE] is the unique solution to that equation:
+
+![h_AMISE_eq]
+
+To recap, we have demonstrated that for large ![r], small ![h] (unless the higher order on ![px] are very large). That the bias is decreasing in ![h], the variance is increasing in ![h] and equation 1 is therefore convex in ![h]. With the essential core of bandwidth optimisation explained, we turn to existing methods.
+
+[bias_proof]: https://chart.apis.google.com/chart?cht=tx&chl=Bias(f(x))=p(x)-Ef(x)
+[bias_proof1]: https://chart.apis.google.com/chart?cht=tx&chl==p(x)-\frac{1}{h}\int^{{\infty}}_{-{\infty}}p(y)K(\frac{x-y}{h})dy
+[bias_proof2]: https://chart.apis.google.com/chart?cht=tx&chl==\int^{{\infty}}_{-{\infty}}(p(x)-\frac{1}{h}p(y)K(\frac{x-y}{h}))dy
+[change_of_variables]: https://chart.apis.google.com/chart?cht=tx&chl=y=x-ht
+[bias_proof3]: https://chart.apis.google.com/chart?cht=tx&chl=Bias(f(x))=\int^{{\infty}}_{-{\infty}}p(x)-p(x-ht)K(t)dt
+[taylor_series]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)-p'(x)ht%2Bp''(x)h^2t^2
+[bias_proof4]: https://chart.apis.google.com/chart?cht=tx&chl=Bias(f(x)){\approx}\int^{{\infty}}_{-{\infty}}p(x)-(p(x)-p'(x)ht%2Bp''(x)h^2t^2)K(t)dt
+
+[bias_proof5]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}\int^{{\infty}}_{-{\infty}}p''(x)h^2t^2K(t)dt
+
+[bias_proof6]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}p''(x)h^2\int^{{\infty}}_{-{\infty}}t^2K(t)dt
+
+[bias_proof7]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}p''(x)h^2k_2
+
+[k2]: https://chart.apis.google.com/chart?cht=tx&chl=k_2
+
+[var_proof]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x)){\approx}\frac{1}{nh}p(x){\int}^{\infty}_{-{\infty}}K(t)^2dt
+
+[h_AMISE_eq]: https://chart.apis.google.com/chart?cht=tx&chl=h_{AMISE}=\frac{{\int}^{\infty}_{-{\infty}}K(t)^2dt}{rk_2^2{\int}^{\infty}_{-{\infty}}p''(x)^2dx}
+
+### 4 The training procedure - minimising ![Ep] ###
+
+In this section, we consider a fitting ![fx] direct to ![px]. While this is useless in the wild, it will set up the context for developing an algorithm where ![px] is unknown.
+
+Suppose we draw n points from an i.i.d random variable ![capitalX], where ![capitalX] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
+
+We optimise equation four using equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each epoch, the reference sets and mini-batches are drawn randomly from the n examples. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor at multiple point during the training (i.e. in staircase fashion).
+
+For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex in ![h] (we will discuss this more in the section below), see (Parzen, 1962)<sup>3</sup> section 4A. Therefore, the training procedure described above is reliable way of reaching the global minimum for equation 4. Empirically, this algorithm reliably reaches the global minima on all distributions I have have tried (see section 7 for examples).
 
 ### 5 Survey of existing methods ###
 
@@ -172,12 +242,11 @@ The only unknown is ![px], but we can convert this equation to a known empirical
 
 Where ![fx-i] is the leave one one Kernel Density Estimate, i.e. the point ![xi] is left out (otherwise ![xi] would use itself as a reference). ![Loss_2] is then minimised, to find ![h_LSCV].
 
-The bandwidth's found under Least Squares cross validation are often too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> for an example, or a more thorough analysis (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] is slightly overfits against all other reference points. There have been more recent adjustments that remedy the problem somewhat (), but the author still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
+The bandwidth's found under Least Squares cross validation are often too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> for an example, or for a more thorough analysis see (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] slightly overfits against all other reference points. Biased cross validation reduces the problem somewhat (Scott, 1987)<sup>7</sup>, but we still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
 
 **Plug in Methods** 
 
-Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute h directly, the most widely used being (Sheater, 1991)<sup>8</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumption, tend to favour smoothness, the integrals are more complicated and again there is no argument the general case ![Eh_approx_h_optimal].
-
+Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute ![h] directly, the most widely used being (Sheater, 1991)<sup>8</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumption, tend to favour smoothness, the integrals are more complicated and again there is no argument that ![Eh_approx_h_optimal].
 
 ### 6 Designing an algorithm - Removing p(x) from the loss function ###
 
@@ -329,7 +398,9 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [E]: https://chart.apis.google.com/chart?cht=tx&chl=J
 [Ep]: https://chart.apis.google.com/chart?cht=tx&chl=J_p
 [exponent]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{(x_i-x_j)^2}{h^2}
-[to1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-{\infty}}^{\infty}f(x)dx=1
+[to1]: https://chart.apis.google.com/chart?cht=tx&chl=\int_{-{\infty}}^{\infty}f(x)dx=1
+[xdx]: https://chart.apis.google.com/chart?cht=tx&chl=\int_{-{\infty}}^{\infty}xK(x)dx=0
+[x2dx]: https://chart.apis.google.com/chart?cht=tx&chl=\int_{-{\infty}}^{\infty}x^2K(x)dx=k_2{\neq}0
 [symmetric]: https://chart.apis.google.com/chart?cht=tx&chl=K(y)=K(-y)
 [diff]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{df(x)}{dh}
 [h0]: https://chart.apis.google.com/chart?cht=tx&chl=h>0
@@ -362,6 +433,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e5.4]: https://chart.apis.google.com/chart?cht=tx&chl==p(x)^2-2p(x)Ef(x)%2B(Ef(x))^2%2BVar(f(x))
 [e5.5]: https://chart.apis.google.com/chart?cht=tx&chl==(p(x)-Ef(x))^2%2BVar(f(x))
 [e5.6]: https://chart.apis.google.com/chart?cht=tx&chl==Bias(f(x))^2%2BVar(f(x))
+[e5.7]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=Bias(f(x))^2%2BVar(f(x))
 [e6]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x_i)=\frac{1}{h}\int^{{\infty}}_{-{\infty}}p(x)K(\frac{x_i-x}{h})dx
 [e7]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i))^2
 [e8]: https://chart.apis.google.com/chart?cht=tx&chl=J=\frac{1}{2}\sum_{i=0}^{m}(f^{*}(x_i)-f(x_i))^2
@@ -390,6 +462,11 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e12.2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_1=\int_{-{\infty}}^{\infty}(f(x)^2-2\int_{-{\infty}}^{\infty}p(x)f(x))dx
 [e12.3]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2=\int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
 [Loss_2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2
+
+[bias_proof5]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}\int^{{\infty}}_{-{\infty}}p''(x)h^2t^2)K(t)dt
+[bias_proof6]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}p''(x)h^2\int^{{\infty}}_{-{\infty}}t^2)K(t)dt
+[bias_proof7]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}p''(x)h^2k_2
+[k2]: https://chart.apis.google.com/chart?cht=k_2
 
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 
