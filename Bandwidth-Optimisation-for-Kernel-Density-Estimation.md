@@ -1,6 +1,10 @@
 At a high level, this post describes an algorithm I invented for bandwidth optimisation in Kernel Density Estimation. I'm tackling this problem as part of a wider goal to model the distribution of activations within a neural network, particularly for the purpose adversarial detection. The algorithm is fairly general, assuming very little about the probability distribution being modelled. The code for this project can be found [here](https://github.com/laurenjack/NN_Theory_Tester/tree/master/src/distribution_estimation).
 
-The implementation is multivariate, although the description here details the univariate case. I've had success modelling low-dimensional distributions ![d5] or ![d10], but I'm currently grappling with the challenges of Kernel Density Estimation at higher dimensions (I'll add my thoughts on this later, as well as a d-dimensional description). 
+### My Contribution
+
+**I have developed an algorithm that is superior to existing bandwidth optimisation methods.** Specifically ![Eh_approx_h_optimal], both by the reasoning in section 3 and 6, and by experiment. That is, the expected value of the bandwidth ![h] post training is negligibly different from the optimal bandwidth (low variance too). This is not the case for existing algorithms. Of course, this proposition needs peer review and could do with more experimental validation.
+
+This post focuses on the univariate case ![d1]. I have also developed a novel multivariate kernel density estimator, but I'm yet to post the formulation here. The code is written to handle both cases, I've had success modelling low-dimensional distributions ![d5] or ![d10], but I'm currently grappling with the challenges of Kernel Density Estimation at higher dimensions (I'll add my thoughts on this later). 
 
 This post assumes familiarity with Kernel Density Estimation. If you are unfamiliar, I highly recommend Silverman's book on the subject (Silverman, 1986)<sup>1</sup>. However if you're short on time, a quick Wikipedia 
  refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia (see [Kernel Density Estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation) and [Kernels](https://en.wikipedia.org/wiki/Kernel_(statistics)#In_non-parametric_statistics)).
@@ -96,7 +100,9 @@ Figure 5:
 
 Figure 4 shows ![f_greater], while figure 5 shows ![f_lesser]. I picked these reference draws deliberately to illustrate a point, but in general ![f-0.5] oscillates wildly about ![p-0.5]. That is to say the variance in ![f-0.5] is high, but the bias is low: ![low_bias].
 
-Why is this? First we demonstrate the bias variance trade-off in the context of equation 1:
+### Why the trade-off? ###
+
+First we demonstrate the bias variance trade-off in the context of equation 1:
 
 ![e1]
 
@@ -210,17 +216,7 @@ To recap, we have demonstrated that for large ![r], small ![h] (unless the highe
 
 [h_AMISE_eq]: https://chart.apis.google.com/chart?cht=tx&chl=h_{AMISE}=\frac{{\int}^{\infty}_{-{\infty}}K(t)^2dt}{rk_2^2{\int}^{\infty}_{-{\infty}}p''(x)^2dx}
 
-### 4 The training procedure - minimising ![Ep] ###
-
-In this section, we consider a fitting ![fx] direct to ![px]. While this is useless in the wild, it will set up the context for developing an algorithm where ![px] is unknown.
-
-Suppose we draw n points from an i.i.d random variable ![capitalX], where ![capitalX] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
-
-We optimise equation four using equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each epoch, the reference sets and mini-batches are drawn randomly from the n examples. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor at multiple point during the training (i.e. in staircase fashion).
-
-For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex in ![h] (we will discuss this more in the section below), see (Parzen, 1962)<sup>3</sup> section 4A. Therefore, the training procedure described above is reliable way of reaching the global minimum for equation 4. Empirically, this algorithm reliably reaches the global minima on all distributions I have have tried (see section 7 for examples).
-
-### 5 Survey of existing methods ###
+### 4 Survey of existing methods ###
 
 The literature pertaining to kernel density estimation developed primarily in the 80's and 90's but has since become relatively stagnant. (Sheater, 2004)<sup>4</sup> provides a high level summary, particularly with respect to bandwidth optimisation. There are two main classes of bandwidth optimisation algorithm. We shall describe each briefly, and point out the issues with each.
 
@@ -247,6 +243,16 @@ The bandwidth's found under Least Squares cross validation are often too small, 
 **Plug in Methods** 
 
 Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute ![h] directly, the most widely used being (Sheater, 1991)<sup>8</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumption, tend to favour smoothness, the integrals are more complicated and again there is no argument that ![Eh_approx_h_optimal].
+
+### 5 The training procedure - minimising ![Ep] ###
+
+In this section, we consider a fitting ![fx] direct to ![px]. While this is useless in the wild, it will set up the context for developing an algorithm where ![px] is unknown.
+
+Suppose we draw n points from an i.i.d random variable ![capitalX], where ![capitalX] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
+
+We optimise equation four using equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each epoch, the reference sets and mini-batches are drawn randomly from the n examples. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor at multiple point during the training (i.e. in staircase fashion).
+
+For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex in ![h] (we will discuss this more in the section below), see (Parzen, 1962)<sup>3</sup> section 4A. Therefore, the training procedure described above is reliable way of reaching the global minimum for equation 4. Empirically, this algorithm reliably reaches the global minima on all distributions I have have tried (see section 7 for examples).
 
 ### 6 Designing an algorithm - Removing p(x) from the loss function ###
 
@@ -375,6 +381,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [r]: https://chart.apis.google.com/chart?cht=tx&chl=r
 [r1000]: https://chart.apis.google.com/chart?cht=tx&chl=r=1000
 [d]: https://chart.apis.google.com/chart?cht=tx&chl=d
+[d1]: https://chart.apis.google.com/chart?cht=tx&chl=d=1
 [d5]: https://chart.apis.google.com/chart?cht=tx&chl=d=5
 [d10]: https://chart.apis.google.com/chart?cht=tx&chl=d=10
 [x]: https://chart.apis.google.com/chart?cht=tx&chl=x
