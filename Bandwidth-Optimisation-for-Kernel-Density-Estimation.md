@@ -170,11 +170,13 @@ The only unknown is ![px], but we can convert to the empirical form:
 
 ![e12.3]
 
-Where ![fx-i] is the leave one one Kernel Density Estimate, i.e. the point ![xi] is left out (otherwise ![xi] would use itself as a reference). Bandwidth's found under Least Squares cross validation tend to be too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> or a more thorough analysis (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] is slightly overfits against all other reference points. There have been more recent adjustments that remedy the problem somewhat, but the author still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
+Where ![fx-i] is the leave one one Kernel Density Estimate, i.e. the point ![xi] is left out (otherwise ![xi] would use itself as a reference). ![Loss_2] is then minimised, to find ![h_LSCV].
 
-**Plug in Methods**
+The bandwidth's found under Least Squares cross validation are often too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> or a more thorough analysis (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] is slightly overfits against all other reference points. There have been more recent adjustments that remedy the problem somewhat (), but the author still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
 
-Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute h directly, the most widely used being (Sheater, 1991)<sup>7</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumption, tend to favour smoothness, the integrals are more complicated and again there is no argument the general case ![Eh_approx_h_optimal].
+**Plug in Methods** 
+
+Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute h directly, the most widely used being (Sheater, 1991)<sup>8</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumption, tend to favour smoothness, the integrals are more complicated and again there is no argument the general case ![Eh_approx_h_optimal].
 
 
 ### 6 Designing an algorithm - Removing p(x) from the loss function ###
@@ -282,6 +284,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}
 [h_AMISE]: https://chart.apis.google.com/chart?cht=tx&chl=h_{AMISE}
+[h_LSCV]: https://chart.apis.google.com/chart?cht=tx&chl=h_{LSCV}
 [Eh]: https://chart.apis.google.com/chart?cht=tx&chl=Eh
 [Eh_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=Eh{\approx}h_{optimal}
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
@@ -385,7 +388,8 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e12]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-{\infty}}^{\infty}(p(x)-f(x))^2dx
 [e12.1]: https://chart.apis.google.com/chart?cht=tx&chl==\int_{-{\infty}}^{\infty}(p(x)^2-2p(x)f(x)%2Bf(x)^2)dx
 [e12.2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_1=\int_{-{\infty}}^{\infty}(f(x)^2-2\int_{-{\infty}}^{\infty}p(x)f(x))dx
-[e12.3]: https://chart.apis.google.com/chart?cht=tx&chl==\int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
+[e12.3]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2=\int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
+[Loss_2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2
 
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 
@@ -399,6 +403,6 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 
 6. Jeffrey S. Simonoff - Smoothing Methods in Statistics - https://www.springer.com/gp/book/9780387947167
 
-7. 4. Simon J Sheather and Chris Jones 1991 - A reliable data-based bandwidth selection method for kernel density estimation - http://oro.open.ac.uk/28316/ 
+8. 4. Simon J Sheather and Chris Jones 1991 - A reliable data-based bandwidth selection method for kernel density estimation - http://oro.open.ac.uk/28316/ 
 
 Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
