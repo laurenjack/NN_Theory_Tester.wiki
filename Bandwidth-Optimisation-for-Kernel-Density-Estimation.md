@@ -9,7 +9,7 @@ This post assumes familiarity with Kernel Density Estimation. If you are unfamil
 
 Section 2 sets up the problem of optimising the bandwidth for a Kernel Density Estimator. Section 3 describes a training procedure for minimising the bandwidth, _if we knew the underlying distribution_. This will help us get in the right frame of mind to consider a solution when the distribution is _unknown_, and will set us up for a discussion about the bias variance trade off in section 4. Section 5 will describe existing methods for bandwidth estimation and why they are unsatisfactory. Section 6 introduces my bandwidth optimisation algorithm, and describes why it is generally optimal. Section 7 empirically validates this optimality on a range of distributions.
 
-### Optimising the bandwidth h ###
+### 2 Optimising the bandwidth h ###
 
 Kernel Density Estimation is appealing as a probability density estimation technique for the following (overlapping) reasons:
 
@@ -51,15 +51,17 @@ Over a set of ![m] _training points_, each denoted by ![xi]. Notice that ![px] i
 
 ### 3 The training procedure - minimising ![Ep] ###
 
-Suppose we draw n points from an i.i.d random variable ![X], where ![X] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
+In this section, we consider a fitting ![fx] direct to ![px]. While this is useless in the wild, it will set up the context for developing an algorithm where ![px] is unknown.
 
-We optimise equation four using equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each training step, the reference set and mini batch are drawn from the n examples. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor after a list of specified epochs.
+Suppose we draw n points from an i.i.d random variable ![capitalX], where ![capitalX] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
 
-Under some assumptions, which will be discussed in more detail below equation 1 is convex in ![h], see (Parzen, 1962)<sup>3</sup>.
+We optimise equation four using equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each epoch, the reference sets and mini-batches are drawn randomly from the n examples. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor at multiple point during the training (i.e. in staircase fashion).
 
-### The Bias Variance Trade-Off ###
+For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex in ![h] (we will discuss this more in the section below), see (Parzen, 1962)<sup>3</sup> section 4A. Therefore, the training procedure described above is reliable way of reaching the global minimum for equation 4. Empirically, this algorithm reliably reaches the global minima on all distributions I have have tried (see section 7 for examples).
 
-We come know to the crux of the difficulty of bandwidth estimation, the bias-variance tradeoff[]. I'll introduce this trade-off in the context of Kernel Density estimation, demonstrating the concept both visually and mathematically.
+### 4 The Bias Variance Trade-Off ###
+
+We come know to the crux of the difficulty of bandwidth estimation, the bias-variance tradeoff. I'll introduce this trade-off in the context of Kernel Density estimation, demonstrating the concept both visually and mathematically.
 
 Consider a standard Normal Distribution, in particular I'd like you to think about the black point ![x0.5].
 
@@ -69,7 +71,7 @@ Figure 1:
 
 The standard normal ![px] (in blue) can be modelled by a Kernel Density Estimate ![f(x)] (in red). We'll construct ![fx] with a 1000 reference points, i.e. ![r1000]. In figure 2, we choose the analytically optimal h for a Gaussian distribution. This is derived by (Silverman, 1986)<sup>1</sup>:
 
-![h_optimal]
+![h_equation]
 
 Figure 2:
 
@@ -92,7 +94,7 @@ In general:
 
 ![biased_general]
 
-We will get to the mathematical justification for why this is below. But first let's look at the case where ![h_lesser]. Let ![h0.08], such a Kernel Density Estimate has low bias but **high variance**. To demonstrate the point, we need both figure 4 and 5. Each was taken from a different reference set where ![r1000], drawn from the standard normal.
+We will get to the mathematical justification for why this is below. But first let's look at the case where ![h_less]. Let ![h0.08], such a Kernel Density Estimate has low bias but **high variance**. To demonstrate the point, we need both figure 4 and 5. Each was taken from a different reference set where ![r1000], drawn from the standard normal.
 
 Figure 4:
 
@@ -148,7 +150,34 @@ Can we say that reducing ![h] for any pdf ![px], will always result in a lower b
 
 I have at a high level, gone over what should be framed as a more rigorous proof. However if you accept the above reasoning is correct, we are ready to derive a algorithm to optimise ![h].
 
-### Removing p(x) from the loss function ###
+### 5 Survey of existing methods ###
+
+The literature pertaining to kernel density estimation developed primarily in the 80's and 90's but has since become relatively stagnant. (Sheater, 2004)<sup>4</sup> provides a high level summary, particularly with respect to bandwidth optimisation. There are two main classes of bandwidth optimisation algorithm. We shall describe each briefly, and point out the issues with each.
+
+**Least Squares Cross Validation (LSCV)**
+
+LSCV is an intuitive idea first proposed by (Rudemo, 1982)<sup>5</sup> Consider minimising the integrated square error:
+
+![e12]
+
+![e12.1]
+
+As ![px] is a constant and f(x) is always positive, it is easy to see this is the same as minimising:
+
+![e.12.2]
+
+The only unknown is ![px], but we can convert to the empirical form:
+
+![e.12.3]
+
+Where ![fx-i] is the leave one one Kernel Density Estimate, i.e. the point ![xi] is left out (otherwise ![xi] would use itself as a reference). Bandwidth's found under Least Squares cross validation tend to be too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> or a more thorough analysis (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] is slightly overfits against all other reference points. There have been more recent adjustments that remedy the problem somewhat, but the author still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
+
+**Plug in Methods**
+
+Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute h directly, the most widely used being (Sheater, 1991)<sup>7</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumption, tend to favour smoothness, the integrals are more complicated and again there is no argument the general case ![Eh_approx_h_optimal].
+
+
+### 6 Designing an algorithm - Removing p(x) from the loss function ###
 
 We know that for a sufficiently small ![h=h*], ![low_bias]. Let ![f*x] be a kernel density estimator with such an ![h]. Furthermore, let ![h*] be fixed. We can approximate ![px] in equation 4:
 
@@ -252,6 +281,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}
+[h_AMISE]: https://chart.apis.google.com/chart?cht=tx&chl=h_{AMISE}
 [Eh]: https://chart.apis.google.com/chart?cht=tx&chl=Eh
 [Eh_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=Eh{\approx}h_{optimal}
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
@@ -277,13 +307,14 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [d10]: https://chart.apis.google.com/chart?cht=tx&chl=d=10
 [x]: https://chart.apis.google.com/chart?cht=tx&chl=x
 [x0.5]: https://chart.apis.google.com/chart?cht=tx&chl=x=-0.5
-[X]: https://chart.apis.google.com/chart?cht=tx&chl=X
+[capitalX]: https://chart.apis.google.com/chart?cht=tx&chl=X
 [xi]: https://chart.apis.google.com/chart?cht=tx&chl=x_i
 [xj]: https://chart.apis.google.com/chart?cht=tx&chl=x_j
 [fx]: https://chart.apis.google.com/chart?cht=tx&chl=f(x)
 [f-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5)
 [fxi]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)
 [f*x]: https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x)
+[fx-i]: https://chart.apis.google.com/chart?cht=tx&chl=f_{-i}(x)
 [Efx]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)
 [Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)
 [Efx_not_equal_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)!=Ef^{*}(x)
@@ -295,7 +326,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [E]: https://chart.apis.google.com/chart?cht=tx&chl=J
 [Ep]: https://chart.apis.google.com/chart?cht=tx&chl=J_p
 [exponent]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{(x_i-x_j)^2}{h^2}
-[to1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-inf}^{inf}f(x)dx=1
+[to1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-{\infty}}^{\infty}f(x)dx=1
 [symmetric]: https://chart.apis.google.com/chart?cht=tx&chl=K(y)=K(-y)
 [diff]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{df(x)}{dh}
 [h0]: https://chart.apis.google.com/chart?cht=tx&chl=h>0
@@ -351,10 +382,23 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e110.6]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i)%2BEf(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e110.7]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i))\frac{{\partial}f(x_i)}{{\partial}h}%2BE(f(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
+[e12]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-{\infty}}^{\infty}(p(x)-f(x))^2dx
+[e12.1]: https://chart.apis.google.com/chart?cht=tx&chl==int_{-{\infty}}^{\infty}(p(x)^2-2p(x)f(x)+f(x)^2)dx
+[e12.2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_1=int_{-{\infty}}^{\infty}(f(x)^2-2int_{-{\infty}}^{\infty}p(x)f(x))dx
+[e12.3]: https://chart.apis.google.com/chart?cht=tx&chl==int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
+
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 
 2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
 
-3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode - https://projecteuclid.org/euclid.aoms/1177704472  
+3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode - https://projecteuclid.org/euclid.aoms/1177704472
+
+4. Simon J Sheather 2004 - Density Estimation - https://projecteuclid.org/euclid.aoms/1177704472
+
+5. Mats Rudemo 1982 - Empirical Choice of Histograms and Kernel Density Estimators - https://www.jstor.org/stable/4615859?seq=1#page_scan_tab_contents
+
+6. Jeffrey S. Simonoff - Smoothing Methods in Statistics - https://www.springer.com/gp/book/9780387947167
+
+7. 4. Simon J Sheather and Chris Jones 1991 - A reliable data-based bandwidth selection method for kernel density estimation - http://oro.open.ac.uk/28316/ 
 
 Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
