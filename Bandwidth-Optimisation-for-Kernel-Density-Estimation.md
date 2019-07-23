@@ -164,11 +164,11 @@ LSCV is an intuitive idea first proposed by (Rudemo, 1982)<sup>5</sup> Consider 
 
 As ![px] is a constant and f(x) is always positive, it is easy to see this is the same as minimising:
 
-![e.12.2]
+![e12.2]
 
 The only unknown is ![px], but we can convert to the empirical form:
 
-![e.12.3]
+![e12.3]
 
 Where ![fx-i] is the leave one one Kernel Density Estimate, i.e. the point ![xi] is left out (otherwise ![xi] would use itself as a reference). Bandwidth's found under Least Squares cross validation tend to be too small, see the standard Gaussian in figure 2 of (Sheater, 2004)<sup>4</sup> or a more thorough analysis (Simonoff, 1996)<sup>6</sup> (page 76). I suspect this is because each ![xi] is slightly overfits against all other reference points. There have been more recent adjustments that remedy the problem somewhat, but the author still can't conclude ![Eh_approx_h_optimal]. Furthermore, the integral becomes tricky as we scale to higher dimensions. 
 
@@ -383,7 +383,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e110.7]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i))\frac{{\partial}f(x_i)}{{\partial}h}%2BE(f(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
 [e12]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-{\infty}}^{\infty}(p(x)-f(x))^2dx
-[e12.1]: https://chart.apis.google.com/chart?cht=tx&chl==int_{-{\infty}}^{\infty}(p(x)^2-2p(x)f(x)+f(x)^2)dx
+[e12.1]: https://chart.apis.google.com/chart?cht=tx&chl==\int_{-{\infty}}^{\infty}(p(x)^2-2p(x)f(x)+f(x)^2)dx
 [e12.2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_1=int_{-{\infty}}^{\infty}(f(x)^2-2int_{-{\infty}}^{\infty}p(x)f(x))dx
 [e12.3]: https://chart.apis.google.com/chart?cht=tx&chl==int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
 
