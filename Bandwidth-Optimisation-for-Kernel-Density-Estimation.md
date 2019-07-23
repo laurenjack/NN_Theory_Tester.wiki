@@ -383,9 +383,9 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e110.7]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-Ef(x_i))\frac{{\partial}f(x_i)}{{\partial}h}%2BE(f(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 
 [e12]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=\int_{-{\infty}}^{\infty}(p(x)-f(x))^2dx
-[e12.1]: https://chart.apis.google.com/chart?cht=tx&chl==\int_{-{\infty}}^{\infty}(p(x)^2-2p(x)f(x)+f(x)^2)dx
-[e12.2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_1=int_{-{\infty}}^{\infty}(f(x)^2-2int_{-{\infty}}^{\infty}p(x)f(x))dx
-[e12.3]: https://chart.apis.google.com/chart?cht=tx&chl==int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
+[e12.1]: https://chart.apis.google.com/chart?cht=tx&chl==\int_{-{\infty}}^{\infty}(p(x)^2-2p(x)f(x)%2Bf(x)^2)dx
+[e12.2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_1=\int_{-{\infty}}^{\infty}(f(x)^2-2\int_{-{\infty}}^{\infty}p(x)f(x))dx
+[e12.3]: https://chart.apis.google.com/chart?cht=tx&chl==\int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
 
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 
