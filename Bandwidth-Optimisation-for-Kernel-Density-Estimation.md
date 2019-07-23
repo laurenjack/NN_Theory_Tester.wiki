@@ -19,7 +19,7 @@ Kernel Density Estimation is appealing as a probability density estimation techn
 
 3. Fits multi-modal data seamlessly, relative to other distribution estimation techniques. For example, to use a Gaussian Mixture Model, one has to determine the number of modes with a human (or clustering algorithm).
 
-However, all of these attractive features are predicated on one thing, a well selected bandwidth. That is, a bandwidth parameter ![h] which minimises the difference between the actual distribution ![px] (unknown) and the estimated distribution ![fx]. More formally, we would like to chose the bandwidth parameter ![h], such that the following is minimised:
+However, all of these attractive features are predicated on one thing, a well selected bandwidth. That is, a bandwidth parameter ![h] which minimises the difference between the actual distribution ![px] (unknown) and the estimated distribution ![fx]. More formally, we would like to chose an ![h], such that the following is minimised:
 
 ![e1]    (1)
 
@@ -27,7 +27,7 @@ However, all of these attractive features are predicated on one thing, a well se
 
 ![e2]    (2)
 
-With a set of ![r] _reference points_, each denoted by ![xj]. These reference points are drawn from the underlying distribution (hence the expectation operator in equation 1). ![K] is any kernel function. We stick to Kernel functions with the following properties:
+With a set of ![r] _reference points_, each denoted by ![xj]. These reference points are drawn from the underlying distribution, the expectation operator is across this set (wherever we draw take an expectation over a _different_ random variable, we shall make it explicit with a subscript). ![K] is any kernel function, but we stick to Kernel functions with the following properties:
 
 1. ![to1] Integrates to 1, - So ![n] Kernels divided by ![n] gives a pdf
 
@@ -49,9 +49,13 @@ We cannot minimise equation 1 directly. We introduce the empirical loss function
 
 Over a set of ![m] _training points_, each denoted by ![xi]. Notice that ![px] is still present. Obviously we don't know what ![px] is so this equation can't be used for estimation, but bear with me. It will be useful to keep ![px] in the equation for now, as it will simplify the discussion of the training procedure and provide a nice stepping stone to the final loss function ![E].
 
-### The training procedure - minimising ![Ep] ###
+### 3 The training procedure - minimising ![Ep] ###
 
-Suppose we draw n points from some distribution ![Xpx]. 
+Suppose we draw n points from an i.i.d random variable ![X], where ![X] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
+
+We optimise equation four using equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each training step, the reference set and mini batch are drawn from the n examples. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor after a list of specified epochs.
+
+Under some assumptions, which will be discussed in more detail below equation 1 is convex in ![h], see (Parzen, 1962)<sup>3</sup>.
 
 ### The Bias Variance Trade-Off ###
 
@@ -286,7 +290,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [px_approx_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=p(x){\approx}Ef^{*}(x)
 [p-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=p(-0.5)
 [px]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)
-[Xpx]: https://chart.apis.google.com/chart?cht=tx&chl=X~p(x)
+[X]: https://chart.apis.google.com/chart?cht=tx&chl=X
 [K]: https://chart.apis.google.com/chart?cht=tx&chl=K(.)
 [E]: https://chart.apis.google.com/chart?cht=tx&chl=J
 [Ep]: https://chart.apis.google.com/chart?cht=tx&chl=J_p
@@ -314,7 +318,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [bias*]: https://chart.apis.google.com/chart?cht=tx&chl=Bias^{*}(f(x))
 [bias*_approx_bias]: https://chart.apis.google.com/chart?cht=tx&chl=Bias^{*}(f(x)){\approx}Bias(f(x))
 
-[e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E\int_{-inf}^{inf}(p(x)-f(x))^2dx
+[e1]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=E\int_{-{\infty}}^{\infty}(p(x)-f(x))^2dx
 [e2]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{rh}\sum_{j=1}^{r}K(\frac{x_i-x_j}{h})
 [e3]: https://chart.apis.google.com/chart?cht=tx&chl=f(x_i)=\frac{1}{\sqrt{2\pi}rh}\sum_{j=1}^{r}e^{\frac{(x_i-x_j)^2}{h^{2}}}
 [e4]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(p(x_i)-f(x_i))^2
@@ -351,6 +355,6 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 
 2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
 
-3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode   
+3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode - https://projecteuclid.org/euclid.aoms/1177704472  
 
 Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
