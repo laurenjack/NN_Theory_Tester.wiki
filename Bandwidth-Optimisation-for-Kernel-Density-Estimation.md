@@ -1,9 +1,15 @@
 At a high level, this post describes an algorithm I invented for bandwidth optimisation in Kernel Density Estimation. I'm tackling this problem as part of a wider goal to model the distribution of activations within a neural network, particularly for the purpose adversarial detection. The algorithm is fairly general, assuming very little about the probability distribution being modelled. The code for this project can be found [here](https://github.com/laurenjack/NN_Theory_Tester/tree/master/src/distribution_estimation).
 
-The implementation is multivariate, although the description here details the univariate case. I've had success modelling low-dimensional distributions ![d5] or ![d10], but I'm currently grappling with the challenges of Kernel Density Estimation at higher dimensions (I'll add my thoughts on this later). 
+The implementation is multivariate, although the description here details the univariate case. I've had success modelling low-dimensional distributions ![d5] or ![d10], but I'm currently grappling with the challenges of Kernel Density Estimation at higher dimensions (I'll add my thoughts on this later, as well as a d-dimensional description). 
 
 This post assumes familiarity with Kernel Density Estimation. If you are unfamiliar, I highly recommend Silverman's book on the subject (Silverman, 1986)<sup>1</sup>. However if you're short on time, a quick Wikipedia 
- refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia.
+ refresher should suffice, I'll outline the crucial theory that's not covered on Wikipedia (see [Kernel Density Estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation) and [Kernels](https://en.wikipedia.org/wiki/Kernel_(statistics)#In_non-parametric_statistics)).
+
+### 1 Introduction ###
+
+Section 2 sets up the problem of optimising the bandwidth for a Kernel Density Estimator. Section 3 describes a training procedure for minimising the bandwidth, _if we knew the underlying distribution_. This will help us get in the right frame of mind to consider a solution when the distribution is _unknown_, and will set us up for a discussion about the bias variance trade off in section 4. Section 5 will describe existing methods for bandwidth estimation and why they are unsatisfactory. Section 6 introduces my bandwidth optimisation algorithm, and describes why it is generally optimal. Section 7 empirically validates this optimality on a range of distributions.
+
+### Optimising the bandwidth h ###
 
 Kernel Density Estimation is appealing as a probability density estimation technique for the following (overlapping) reasons:
 
@@ -11,9 +17,9 @@ Kernel Density Estimation is appealing as a probability density estimation techn
 
 2. Handles unanticipated features of the distribution, e.g. asymmetric tails, additional modes
 
-3. Fits multi-modal data seamlessly, relative to other distribution estimation techniques. (For example, one has to determine the number of modes for a Gaussian Mixture model with a human).
+3. Fits multi-modal data seamlessly, relative to other distribution estimation techniques. For example, to use a Gaussian Mixture Model, one has to determine the number of modes with a human (or clustering algorithm).
 
-However, all of these attractive features are predicated on one thing, a well selected bandwidth. That is, a bandwidth function which minimises the difference between the actual distribution ![px] (unknown) and the estimated distribution ![fx]. More formally, we would like to chose the bandwidth parameter ![h], such that the following is minimised:
+However, all of these attractive features are predicated on one thing, a well selected bandwidth. That is, a bandwidth parameter ![h] which minimises the difference between the actual distribution ![px] (unknown) and the estimated distribution ![fx]. More formally, we would like to chose the bandwidth parameter ![h], such that the following is minimised:
 
 ![e1]    (1)
 
