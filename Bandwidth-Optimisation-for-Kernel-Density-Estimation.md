@@ -138,17 +138,27 @@ Figure 6:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%206%20-%20Single%20Kernel%20high%20bias.png)
 
-![Ef-0.5] is the integral of the product of the red and blue curve. ![Kx-0.5] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, therefore its biased from below:
+![Ef-0.5] is the integral of the product of the red and blue curve. ![K0.5-x] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, therefore its biased from below:
 
 ![biased_below]
 
-In general, the trouble with ![fxi] is that it is has a wide set of weights ![Kx-0.5] to heavily by ![px] values further from ![xi]
+In general, the trouble with ![fxi] is that it is has a wide set of weights ![Kxi-x] across ![px]. The ![px] values that are unlike ![pxi] weigh in too heavily on the kernel density estimate ![fxi] so:
+
+![biased_generali]
 
 Figure 7:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%207%20-%20Single%20Kernel%20high%20variance.png)
 
-Recall the first three properties we specified for our choice of Kernel at the start of this chapter. Given those (particularly 3.), as we scale h down the weights become more pronounced for points closer to ![x0.5] and less pronounced further away. As ![h_infty] ![bias_equal]
+For small ![h], the same weighting applies but it applied to closer points only and by a greater degree. One can see that ![f-0.5] is weighted primarily by ![px] values very close to ![x0.5]. Therefore:
+
+![low_bias]
+
+Recall the first three properties we specified for our choice of Kernel at the start of this chapter. Given those (particularly 3.), as we scale h down the weights become more pronounced for points closer to ![x0.5] and less pronounced further away. As ![h_infty] ![bias_equal]. 
+
+**So bias decreasing in ![h] for all ![h]** i.e. the bias is convex in ![h]. Now for this argument to hold, we have assumed that ![px] becomes more like ![pxi] as ![x] approaches ![xi]. Consider an example h is large, spanning across multiple modes of some distribution ![px], one can conceive of an individual ![xi] where this argument does not hold. However whether this would invalidate the convexity of h integrating over all ![x] is an open question.
+
+At any rate, we s
 
 ### Formalising ### 
 
@@ -408,6 +418,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [px_approx_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=p(x){\approx}Ef^{*}(x)
 [p-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=p(-0.5)
 [px]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)
+[pxi]: https://chart.apis.google.com/chart?cht=tx&chl=p(x_i)
 [X]: https://chart.apis.google.com/chart?cht=tx&chl=X
 [K]: https://chart.apis.google.com/chart?cht=tx&chl=K(.)
 [E]: https://chart.apis.google.com/chart?cht=tx&chl=J
@@ -429,6 +440,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [f_lesser]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){<}p(-0.5)
 [biased_below]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(-0.5))<p(-0.5)
 [biased_general]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x))!=p(x)
+[biased_generali]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x_i))!=p(x_i)
 [one_shot]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)!=f^{*}(x)
 [low_bias]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x)){\approx}p(x)
 [bias_equal]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)=p(x)
