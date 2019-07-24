@@ -156,9 +156,14 @@ For small ![h], the same weighting applies but it applied to closer points only 
 
 Recall the first three properties we specified for our choice of Kernel at the start of this chapter. Given those (particularly 3.), as we scale h down the weights become more pronounced for points closer to ![x0.5] and less pronounced further away. As ![h_infty] ![bias_equal]. 
 
-**So bias decreasing in ![h] for all ![h]** i.e. the bias is convex in ![h]. Now for this argument to hold, we have assumed that ![px] becomes more like ![pxi] as ![x] approaches ![xi]. Consider an example h is large, spanning across multiple modes of some distribution ![px], one can conceive of an individual ![xi] where this argument does not hold. However whether this would invalidate the convexity of h integrating over all ![x] is an open question.
+**So bias is increasing in ![h] for all ![h]**. Now for this argument to hold, we have assumed that ![px] becomes more like ![pxi] as ![x] approaches ![xi]. 
 
-At any rate, we s
+We can easily consider an individual ![xi] on some multimodal pdf where the argument doesn't hold. Suppose that ![h] was large, such that each kernel spans across multiple modes of the pdf. If we picked ![xi] above one of the valley's, this argument does not hold (reducing !h] would increase the bias at ![xi]. However this is for an individual point, I cannot come up with a contradictory example (nor prove) this convexity integrating across all ![x]. So it's an open question as to whether integrating over the bias squared is convex in ![h], for any continuous pdf ![px]. At any rate, Parzen's<sup>3</sup> proof discussed below demonstrates this convexity under some weak assumptions (see Formalising sub section).
+
+Conversely, the variance is decreasing in ![h]. When ![h] is large (like in figure 6), the kernels of most of the reference points overlap with ![xi] **and** the kernels are relatively flat so the influence of each is negligible. The consequence is from draw to draw, we largely get the same kernel density estimator ![fx]. However as ![h] decreases further, the kernels become narrower relative to the size of the reference set **and** more pronounced (as in figure 7). This explains the oscillation seen in figure 4 and 5, where the choice of reference set has a heavy influence on the kernel density estimator.
+
+**So variance is decreasing in ![h] for all ![h]** (again see below). If both these statements hold about bias and variance (and one becomes smaller while the other becomes larger) then ** ![h] is convex in the mean integrated square error.** 
+
 
 ### Formalising ### 
 
