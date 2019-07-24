@@ -160,9 +160,13 @@ Recall the first three properties we specified for our choice of Kernel at the s
 
 We can easily consider an individual ![xi] on some multimodal pdf where the argument doesn't hold. Suppose that ![h] was large, such that each kernel spans across multiple modes of the pdf. If we picked ![xi] such that is was the low point of one of the central valley's in ![px], this argument does not hold. Reducing ![h] in this instance would increase the bias at ![xi]. However this is for an individual point, I cannot come up with a contradictory example (nor prove) this proposition when integrating across all ![x]. So it's an open question as to whether the integral over the bias squared is increasing in ![h], for any continuous pdf ![px]. At any rate, Parzen's<sup>3</sup> proof discussed below demonstrates this is proposition is true under some weak assumptions (see Formalising sub section).
 
-Conversely, the variance is decreasing in ![h]. When ![h] is large (like in figure 6), the kernels of most of the reference points overlap with ![xi] **and** the kernels are relatively flat so the influence of each is not so pronounced. The consequence is that from reference set to reference set, we largely get the same kernel density estimator ![fx]. However as ![h] decreases further, the kernels become narrower relative to the size of the reference set **and** more pronounced (as in figure 7). This explains the oscillation seen in figure 4 and 5, where the choice of reference set has a heavy influence on the kernel density estimator.
+Conversely, the variance is decreasing in ![h]. When ![h] is large (like in figure 6), the kernels of most of the reference points overlap with ![xi] **and** the kernels are relatively flat so the influence of each is not so pronounced. The consequence is that from reference set to reference set, we largely get the same kernel density estimator ![fx], so:
 
-**So variance is decreasing in ![h] for all ![h]** (again see below for proof under weak assumptions). If both these statements hold about bias and variance (and one becomes smaller while the other becomes larger) then ** ![h] is convex in the mean integrated square error.** 
+![var_approx0]
+
+However as ![h] decreases further, the kernels become narrower relative to the size of the reference set **and** more pronounced (as in figure 7). This explains the oscillation seen in figure 4 and 5, where the choice of reference set has a heavy influence on the kernel density estimator.
+
+**So variance is decreasing in ![h] for all ![h]** (again see below for a proof under weak assumptions). If both these statements hold about bias and variance (and one becomes smaller when the other becomes larger) then ![h] **is convex in the mean integrated square error**.
 
 
 ### Formalising ### 
@@ -450,6 +454,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [low_bias]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x)){\approx}p(x)
 [bias_equal]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)=p(x)
 [var]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef(x)^2-(Ef(x))^2
+[var_approx0]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x)){\approx}0
 [var_rearrange]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)^2=(Ef(x))^2%2BVar(f(x))
 [bias_term]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef^*(x)-Ef(x)
 [variance_term]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=f(x)-Ef(x)
