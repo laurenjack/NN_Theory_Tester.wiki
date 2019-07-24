@@ -150,13 +150,13 @@ Figure 7:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%207%20-%20Single%20Kernel%20high%20variance.png)
 
-For small ![h], the same weighting applies but it applied to closer points only and by a greater degree. One can see that ![f-0.5] is weighted primarily by ![px] values very close to ![x0.5]. Therefore:
+For small ![h], ![fxi] is also a weighted sum of ![px] values, but the weights ![Kxi-x] only apply to points much closer to ![xi]. In figure 7, one can see that ![f-0.5] is weighted primarily by ![px] values very close to ![x0.5]. Therefore:
 
 ![low_bias]
 
-Recall the first three properties we specified for our choice of Kernel at the start of this chapter. Given those (particularly 3.), as we scale h down the weights become more pronounced for points closer to ![x0.5] and less pronounced further away. As ![h_infty] ![bias_equal]. 
+Recall the first three properties we specified for our choice of Kernel at the start of this chapter. Given those (particularly 3.), as we scale h down the weights become more pronounced for points closer to ![x0.5] and less pronounced further away. It follows that as ![h_infty], ![bias_equal]. 
 
-**So bias is increasing in ![h] for all ![h]**. Now for this argument to hold, we have made the subtle assumption that ![px] becomes more like ![pxi] as ![x] approaches ![xi]. 
+**So bias is increasing in ![h] for all ![h]**. For this argument to hold, we have made the subtle assumption that ![px] becomes more like ![pxi] as ![x] approaches ![xi]. 
 
 We can easily consider an individual ![xi] on some multimodal pdf where the argument doesn't hold. Suppose that ![h] was large, such that each kernel spans across multiple modes of the pdf. If we picked ![xi] such that is was the low point of one of the central valley's in ![px], this argument does not hold. Reducing ![h] in this instance would increase the bias at ![xi]. However this is for an individual point, I cannot come up with a contradictory example (nor prove) this proposition when integrating across all ![x]. So it's an open question as to whether the integral over the bias squared is increasing in ![h], for any continuous pdf ![px]. At any rate, Parzen's<sup>3</sup> proof discussed below demonstrates this is proposition is true under some weak assumptions (see Formalising sub section).
 
