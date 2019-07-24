@@ -2,7 +2,11 @@ At a high level, this post describes an algorithm I invented for bandwidth optim
 
 ### My Contribution
 
-**I have developed an algorithm that is superior to existing bandwidth optimisation methods.** Specifically ![Eh_approx_h_optimal], both by the reasoning in section 3 and 6, and by experiment. That is, the expected value of the bandwidth ![h] post training is negligibly different from the optimal bandwidth (low variance too). This is not the case for existing algorithms. Of course, this proposition needs peer review and could do with more experimental validation.
+Specifically, I have developed a learning algorithm where the expected value of the bandwidth ![h] post training is imperceptibly different from the known optimal ![h], across a broad range of distributions:
+
+![Eh_approx_h_optimal]
+
+We validate this empirically, and show that ![h] reaches this optimal with low variance. **This is a definitive improvement on existing algorithms** which are worse as they frequently over or under smooth.
 
 This post focuses on the univariate case ![d1]. I have also developed a novel multivariate kernel density estimator, but I'm yet to post the formulation here. The code is written to handle both cases, I've had success modelling low-dimensional distributions ![d5] or ![d10], but I'm currently grappling with the challenges of Kernel Density Estimation at higher dimensions (I'll add my thoughts on this later). 
 
@@ -11,7 +15,7 @@ This post assumes familiarity with Kernel Density Estimation. If you are unfamil
 
 ### 1 Introduction ###
 
-Section 2 sets up the problem of optimising the bandwidth for a Kernel Density Estimator. Section 3 describes a training procedure for minimising the bandwidth, _if we knew the underlying distribution_. This will help us get in the right frame of mind to consider a solution when the distribution is _unknown_, and will set us up for a discussion about the bias variance trade off in section 4. Section 5 will describe existing methods for bandwidth estimation and why they are unsatisfactory. Section 6 introduces my bandwidth optimisation algorithm, and describes why it is generally optimal. Section 7 empirically validates this optimality on a range of distributions.
+Section 2 sets up the problem of optimising the bandwidth for a Kernel Density Estimator. Section 3 describes the bias-variance trade of in the context of Kernel Density Estimation, which is essential for deriving a useful training algorithm. Section 4 describes existing methods for bandwidth optimisation and why they are unsatisfactory. Section 5 describes a training procedure for minimising the bandwidth, _if we knew the underlying distribution_. This will help us get in the right frame of mind to consider a solution when the distribution is _unknown_.  Section 6 introduces my bandwidth optimisation algorithm, and describes why it is generally optimal. Section 7 empirically validates this optimality on a range of distributions.
 
 ### 2 Optimising the bandwidth h ###
 
@@ -138,7 +142,7 @@ Figure 6:
 
 ![biased_below]
 
-In general, ![fxi] is weighted to heavily by ![px] values further from ![xi] 
+In general, the trouble with ![fxi] is that it is has a wide set of weights ![Kx-0.5] to heavily by ![px] values further from ![xi]
 
 Figure 7:
 
@@ -416,7 +420,8 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [diff]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{df(x)}{dh}
 [h0]: https://chart.apis.google.com/chart?cht=tx&chl=h>0
 [Ef-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(-0.5)
-[Kx-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{1}{h}K(\frac{x_i--0.5}{h})
+[K0.5-x]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{1}{h}K(\frac{0.5-x}{h})
+[Kxi-x]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{1}{h}K(\frac{x_i-x}{h})
 [decreasing_from_centre]: https://chart.apis.google.com/chart?cht=tx&chl={\forall}_{x_{i1},x_{i2}}:|x_{i1}-x_j|>|x_{i2}-x_j|{\Rightarrow}f(x_{i1})<f(x_{i2})
 [derivative]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}
 
