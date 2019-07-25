@@ -331,7 +331,7 @@ Why does this work?
 
 We have demonstrated that by minimising equation 8 each training step, we minimise equation 7. Just like equation 4, equation 7 may be cast in terms of Bias and variance:
 
-![e11]
+![e11]    (11)
 
 ![e11.1]
 
@@ -341,18 +341,21 @@ We have demonstrated that by minimising equation 8 each training step, we minimi
 
 **1. Very large ![h], ![h_greater] and even ![h*_greater]**
 
-In this case, even ![f*x] is a biased estimator. However it must be less biased than ![fx]. Crucially, ![Efx_not_equal_Ef*x] and the difference between them is larger than the negligible variance of ![fx]. So the algorithm works to reduce ![h] until we have case 2.
+In this case, even ![f*x] is a biased estimator. However it must be less biased than ![fx]. As long as c is not too close to 1, ![Efx_not_equal_Ef*x] and the difference between them is larger than the negligible variance of ![fx]. So the algorithm works to reduce ![h] until we have case 2.
 
 **2. ![h_greater] but ![h*_less]**
 
-As above, ![Efx_not_equal_Ef*x] initially, but as h decreases they become more similar. As ![h] approaches ![h_optimal] the variance in equation 11 becomes more of a factor. The algorithm oscillates around the ![h] where the gradient for reducing ![bias*] is equal to that of increasing variance (just like if we optimised equation 4 directly). The only difference being that ![bias*] (w.r.t. to ![Ef*x]) is not the same as bias w.r.t ![px]. However at this point ![h*] is so small that ![px_approx_Ef*x], so ![bias*_approx_bias]. So the ![h] post-training will certainly be biased, but hypothesise this bias will be negligible: ![Eh_approx_h_optimal] (expectation across the batch and both reference sets)
+As above, ![Efx_not_equal_Ef*x] initially, but as h decreases they become more similar. As ![h] approaches ![h_optimal] the variance in equation 11 becomes more of a factor. The algorithm oscillates around the ![h] where the gradient for reducing ![bias*] is equal to that of increasing variance (just like if we optimised equation 4 directly). The only difference being that ![bias*] (w.r.t. to ![Ef*x]) is not the same as bias w.r.t ![px]. However at this point ![h*] is so small that ![px_approx_Ef*x], so ![bias*_approx_bias]. So the ![h] post-training will certainly be biased, but I hypothesise this bias will be negligible: ![Eh_approx_h_optimal] (expectation across the batch and both reference sets)
 
 **3. Very small ![h], ![h*_less] and even ![h_less]**
 
-Just like if we were minimising equation 4 directly and ![h_less], the variance comes to dominate the loss. There is a negligible level of ![bias*]. ![h] increases to reach the oscillation described in case 2. A word of caution that I alluded to above, it is critical that c is not so small as to blow out the Variance in ![f*x]. We have already shown this variance is random noise (disappears under expectation over the second reference set). However for small c, and consequently small ![h] we are dealing with steep exponentials. Therefore variance is very high, the gradients come from a fat tailed distribution. With such an ![h*] the algorithm does nothing, but will extraordinarily large step with a small probability. I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm.
+Just like if we were minimising equation 4 directly and ![h_less], the variance comes to dominate the loss. There is a negligible level of ![bias*]. ![h] increases to reach the oscillation described in case 2. A word of caution that I alluded to above, it is critical that c is not so small as to blow out the Variance in ![f*x]. We have already shown this variance is random noise (disappears under expectation over the second reference set). However for small c, and consequently small ![h] we are dealing with steep exponentials. Therefore variance is very high, the gradients come from a fat tailed distribution. With such an ![h*] the algorithm mostly does nothing, but will overflow with a small probability.
+
+I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm. This ensures that the bias delta in case one isn't too small, but the gradients in case 3 are not too large. Empirically, with this set up, there is a wide range of initial ![h] values such that ![h] converges to [h_approx_h_optimal]
 
 ### Empirical Validation ###
-While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. I will select 2 distributions to test the efficacy of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians, with varying standard deviations. In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![h] trained directly on ![px] and ![h] trained by our algorithm.
+
+While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. Here I will select 2 distributions to demonstrate of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians, with varying standard deviations (I have confirmed its efficacy on non-Gaussian distributions too, but I'm yet to post formal experiments). In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![h] trained directly on ![px] and ![h] trained by our algorithm.
 
 In all our experiments, we use the exact same hyper-parameter configuration. The only difference to the [DensityConfiguration](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/distribution_estimation/distribution_configuration.py) are the changes made to change the data generated. Each run we train for 100 epochs using merely the sign the gradient of h, scaling the learning rate down in a staircase fashion. We draw 10,000 examples per run, the size of each reference set is set to ![r1000], and we use 100 examples per batch (see the training process above for a refresher). We repeat this process for 30 runs, and average over these 30 runs to obtain the sample mean and variance of h.
 
@@ -392,6 +395,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}
 [h_AMISE]: https://chart.apis.google.com/chart?cht=tx&chl=h_{AMISE}
 [h_LSCV]: https://chart.apis.google.com/chart?cht=tx&chl=h_{LSCV}
+[h_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h{\approx}h_{optimal}
 [Eh]: https://chart.apis.google.com/chart?cht=tx&chl=Eh
 [Eh_approx_h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=Eh{\approx}h_{optimal}
 [h_equation]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}=(\frac{4}{3*r})^{\frac{1}{5}}=0.266065
@@ -492,7 +496,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e10.2]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-E_2f^{*}(x_i))E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
 [e10.3]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}0*E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
 [e10.4]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
-[e11]: https://chart.apis.google.com/chart?cht=tx&chl=EJ_p=\frac{1}{2}\sum_{i=0}^{m}E(E_2f^{*}(x_i)-f(x_i))^2
+[e11]: https://chart.apis.google.com/chart?cht=tx&chl=EJ=\frac{1}{2}\sum_{i=0}^{m}E(E_2f^{*}(x_i)-f(x_i))^2
 [e11.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(E_2f^*(x)-Ef(x))^2%2BVar(f(x))
 [e11.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}Bias^{*}(f(x))^2%2BVar(f(x))
 
