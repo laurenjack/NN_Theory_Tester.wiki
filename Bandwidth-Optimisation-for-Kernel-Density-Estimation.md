@@ -518,12 +518,12 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 
 3: Emanuel Parzen 1962 - On estimation of Probability Density Function and Mode - https://projecteuclid.org/euclid.aoms/1177704472
 
-4. Simon J Sheather 2004 - Density Estimation - https://projecteuclid.org/euclid.aoms/1177704472
+4: Simon J Sheather 2004 - Density Estimation - https://projecteuclid.org/euclid.aoms/1177704472
 
-5. Mats Rudemo 1982 - Empirical Choice of Histograms and Kernel Density Estimators - https://www.jstor.org/stable/4615859?seq=1#page_scan_tab_contents
+5: Mats Rudemo 1982 - Empirical Choice of Histograms and Kernel Density Estimators - https://www.jstor.org/stable/4615859?seq=1#page_scan_tab_contents
 
-6. Jeffrey S. Simonoff - Smoothing Methods in Statistics - https://www.springer.com/gp/book/9780387947167
+6: Jeffrey S. Simonoff - Smoothing Methods in Statistics - https://www.springer.com/gp/book/9780387947167
 
-7. David W. Scott and George R. Terrell 1987 - Biased and Unbiased Cross-Validation in Density Estimation - https://www.researchgate.net/publication/224817408_Biased_and_Unbiased_Cross-Validation_in_Density_Estimation
+7: David W. Scott and George R. Terrell 1987 - Biased and Unbiased Cross-Validation in Density Estimation - https://www.researchgate.net/publication/224817408_Biased_and_Unbiased_Cross-Validation_in_Density_Estimation
 
-8. 4. Simon J Sheather and Chris Jones 1991 - A reliable data-based bandwidth selection method for kernel density estimation - http://oro.open.ac.uk/28316/ 
+8: 4. Simon J Sheather and Chris Jones 1991 - A reliable data-based bandwidth selection method for kernel density estimation - http://oro.open.ac.uk/28316/ 
