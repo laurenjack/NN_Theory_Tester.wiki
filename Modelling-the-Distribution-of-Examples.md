@@ -22,7 +22,8 @@ Rather than constructing a distribution estimation algorithm from the ground up,
 this distribution explicitly from the network itself.
 
 ### Deriving that Distribution from the Network ###
-At this point we are delving into the realm of untested conjecture. I will present empirical results where they are available, yet some of this theory will only be tested once this algorithm is complete.
+
+TBC
 
 
 
