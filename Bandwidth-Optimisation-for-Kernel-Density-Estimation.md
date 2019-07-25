@@ -337,15 +337,18 @@ We have demonstrated that by minimising equation 8 each training step, we minimi
 
 ![e11.2]
 
- [bias*], as I am referring to the bias of ![fx] w.r.t. to ![Ef*x] rather than ![px]. As we train h, we trade-off minimisation of variance and [bias*]. Consider the following scenarios:
+ ![bias*], as I am referring to the bias of ![fx] w.r.t. to ![Ef*x] rather than ![px]. As we train h, we trade-off minimisation of variance and ![bias*]. Consider the following scenarios:
 
 **1. Very large ![h], ![h_greater] and even ![h*_greater]**
+
 In this case, even ![f*x] is a biased estimator. However it must be less biased than ![fx]. Crucially, ![Efx_not_equal_Ef*x] and the difference between them is larger than the negligible variance of ![fx]. So the algorithm works to reduce ![h] until we have case 2.
 
 **2. ![h_greater] but ![h*_less]**
+
 As above, ![Efx_not_equal_Ef*x] initially, but as h decreases they become more similar. As ![h] approaches ![h_optimal] the variance in equation 11 becomes more of a factor. The algorithm oscillates around the ![h] where the gradient for reducing ![bias*] is equal to that of increasing variance (just like if we optimised equation 4 directly). The only difference being that ![bias*] (w.r.t. to ![Ef*x]) is not the same as bias w.r.t ![px]. However at this point ![h*] is so small that ![px_approx_Ef*x], so ![bias*_approx_bias]. So the ![h] post-training will certainly be biased, but hypothesise this bias will be negligible: ![Eh_approx_h_optimal] (expectation across the batch and both reference sets)
 
 **3. Very small ![h], ![h*_less] and even ![h_less]**
+
 Just like if we were minimising equation 4 directly and ![h_less], the variance comes to dominate the loss. There is a negligible level of ![bias*]. ![h] increases to reach the oscillation described in case 2. A word of caution that I alluded to above, it is critical that c is not so small as to blow out the Variance in ![f*x]. We have already shown this variance is random noise (disappears under expectation over the second reference set). However for small c, and consequently small ![h] we are dealing with steep exponentials. Therefore variance is very high, the gradients come from a fat tailed distribution. With such an ![h*] the algorithm does nothing, but will extraordinarily large step with a small probability. I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm.
 
 ### Empirical Validation ###
