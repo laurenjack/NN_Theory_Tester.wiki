@@ -221,7 +221,7 @@ Taking these expressions for bias and variance, and substitute them back into th
 
 ![h_AMISE_eq]
 
-To recap, we have demonstrated that for large ![r], small ![h] (unless the higher order on ![px] are very large). That the bias is decreasing in ![h], the variance is increasing in ![h] and equation 1 is therefore convex in ![h]. With the essential core of bandwidth optimisation explained, we turn to existing methods.
+To recap, we have demonstrated that for large ![r], small ![h] (unless the higher order on ![px] are very large). That the bias is decreasing in ![h], the variance is increasing in ![h] and equation 1 is convex in ![h]. With the essential core of bandwidth optimisation explained, we turn to existing methods.
 
 [bias_proof]: https://chart.apis.google.com/chart?cht=tx&chl=Bias(f(x))=p(x)-Ef(x)
 [bias_proof1]: https://chart.apis.google.com/chart?cht=tx&chl==p(x)-\frac{1}{h}\int^{{\infty}}_{-{\infty}}p(y)K(\frac{x-y}{h})dy
@@ -273,13 +273,15 @@ Plug in methods opt to plug in estimate into the expression for ![h_AMISE] deriv
 
 ### 5 The training procedure - minimising ![Ep] ###
 
-In this section, we consider a fitting ![fx] direct to ![px]. While this is useless in the wild, it will set up the context for developing an algorithm where ![px] is unknown.
+In this section, we consider a fitting ![fx] directly to ![px]. While this is useless in the wild, it will set up the context for developing an algorithm where ![px] is unknown.
 
-Suppose we draw n points from an i.i.d random variable ![capitalX], where ![capitalX] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and we can narrow bandwidth, as there are more nearby points to depend on).
+Suppose we draw n points from an i.i.d random variable ![capitalX], where ![capitalX] is distributed by a pdf ![px]. We would like to model ![px] using a Kernel Density estimate, based on a set of ![r] reference points. The choice of ![r] must stay the same during and post training, because optimal ![h] is always a function ![r] (add more points to the reference set and variance is reduced, so we can reduce ![h] to bring down the marginal loss from the bias).
 
-We optimise equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each epoch, the reference sets and mini-batches are drawn randomly from the n examples (using all exma. Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to sign-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor at multiple point during the training (i.e. in staircase fashion).
+We optimise equation 4 using stochastic gradient descent, with a mini-batch of size ![m]. Each epoch, the ![n] examples are shuffled, and the reference sets and mini-batches are drawn sequentially until there is not enough examples for both. (That is, we don't use partial batch sizes).
 
-For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex in ![h] (we will discuss this more in the section below), see (Parzen, 1962)<sup>3</sup> section 4A. Therefore, the training procedure described above is reliable way of reaching the global minimum for equation 4. Empirically, this algorithm reliably reaches the global minima on all distributions I have have tried (see section 7 for examples).
+Given the exponentials used in the Kernel, the average magnitude of the gradient can vary widely as ![h] changes. In the d-dimensional case, we weight the gradient of the bandwidth matrix by the average absolute value of it's gradients (the 1-norm). In the 1 dimensional case this amounts to signed-gradient descent. To obtain a tighter convergence, we decrease the learning rate by a constant factor at multiple point during the training (i.e. in staircase fashion).
+
+For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex in ![h]. Therefore in such cases, the training procedure described above is reliable way of reaching the global minimum for equation 4. Empirically, this training procedure reliably reaches the global minimum on all distributions I have have tried (see section 7 for examples).
 
 ### 6 Designing an algorithm - Removing p(x) from the loss function ###
 
