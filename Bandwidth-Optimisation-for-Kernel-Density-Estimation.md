@@ -512,6 +512,8 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e12.3]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2=\int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
 [Loss_2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2
 
+### References ###
+
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 
 2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
