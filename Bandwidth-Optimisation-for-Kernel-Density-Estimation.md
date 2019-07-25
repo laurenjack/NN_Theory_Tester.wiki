@@ -512,11 +512,6 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e12.3]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2=\int_{-{\infty}}^{\infty}(f_{-i}(x)^2-\frac{2}{n}\sum^{n}_{i=1}f_{-i}(x_i))dx
 [Loss_2]: https://chart.apis.google.com/chart?cht=tx&chl=Loss_2
 
-[bias_proof5]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}\int^{{\infty}}_{-{\infty}}p''(x)h^2t^2)K(t)dt
-[bias_proof6]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}p''(x)h^2\int^{{\infty}}_{-{\infty}}t^2)K(t)dt
-[bias_proof7]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}p''(x)h^2k_2
-[k2]: https://chart.apis.google.com/chart?cht=k_2
-
 1: Bernard W. Silverman 1986 - Density Estimation for Statistics and Data Analytics
 
 2: Murray Rosenblatt 1956 - Remarks on Some Nonparametric Estimates of a Density Function
@@ -532,5 +527,3 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 7. David W. Scott and George R. Terrell 1987 - Biased and Unbiased Cross-Validation in Density Estimation - https://www.researchgate.net/publication/224817408_Biased_and_Unbiased_Cross-Validation_in_Density_Estimation
 
 8. 4. Simon J Sheather and Chris Jones 1991 - A reliable data-based bandwidth selection method for kernel density estimation - http://oro.open.ac.uk/28316/ 
-
-Using Mean integrated square error to measure the accuracy of ![h] was first proposed by (Rosenblatt, 1956)^2
