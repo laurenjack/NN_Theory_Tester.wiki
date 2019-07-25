@@ -453,7 +453,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [biased_below]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(-0.5))<p(-0.5)
 [biased_general]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x))!=p(x)
 [biased_generali]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x_i))!=p(x_i)
-[one_shot]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)!=f^{*}(x)
+[one_shot]: https://chart.apis.google.com/chart?cht=tx&chl=E_2f^{*}(x)!=f^{*}(x)
 [low_bias]: https://chart.apis.google.com/chart?cht=tx&chl=E(f(x)){\approx}p(x)
 [bias_equal]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)=p(x)
 [var]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x))=Ef(x)^2-(Ef(x))^2
@@ -480,10 +480,10 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e8]: https://chart.apis.google.com/chart?cht=tx&chl=J=\frac{1}{2}\sum_{i=0}^{m}(f^{*}(x_i)-f(x_i))^2
 [e8.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(E_2f^{*}(x_i)%2B(f^{*}(x_i)-E_2f^{*}(x_i))-f(x_i))^2
 [e8.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i)%2B(f^{*}(x_i)-E_2f^{*}(x_i)))^2
-[deviation]:  https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x_i)-Ef^{*}(x_i)
+[deviation]:  https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x_i)-E_2f^{*}(x_i)
 [Edeviation=0]:  https://chart.apis.google.com/chart?cht=tx&chl=E_2(f^{*}(x_i)-E_2f^{*}(x_i))=0
-[e9]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
-[e9.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e9]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-E_2f^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e9.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-E_2f^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e10]: https://chart.apis.google.com/chart?cht=tx&chl=E_{2}\frac{{\partial}J}{{\partial}h}=E_{2}\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-E_2f^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e10.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-E_2f^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e10.2]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-E_2f^{*}(x_i))E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
