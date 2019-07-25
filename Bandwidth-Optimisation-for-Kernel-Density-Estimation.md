@@ -355,9 +355,9 @@ I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm. 
 
 ### Empirical Validation ###
 
-While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. Here I will select 2 distributions to demonstrate of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians, with varying standard deviations (I have confirmed its efficacy on non-Gaussian distributions too, but I'm yet to post formal experiments). In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![h] trained directly on ![px] and ![h] trained by our algorithm.
+While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. Here I will select 2 distributions to demonstrate of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians (I have confirmed its efficacy on non-Gaussian distributions too, but I'm yet to post formal experiments). In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![h] trained directly on ![px] and ![h] trained by our algorithm.
 
-In all our experiments, we use the exact same hyper-parameter configuration. The only difference to the [DensityConfiguration](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/distribution_estimation/distribution_configuration.py) are the changes made to change the data generated. Each run we train for 100 epochs using merely the sign the gradient of h, scaling the learning rate down in a staircase fashion. We draw 10,000 examples per run, the size of each reference set is set to ![r1000], and we use 100 examples per batch (see the training process above for a refresher). We repeat this process for 30 runs, and average over these 30 runs to obtain the sample mean and variance of h.
+In all our experiments, we use the exact same hyper-parameter configuration. Each run we train for 100 epochs using the sign the gradient of h, scaling the learning rate down in a staircase fashion. We draw ![n10000] examples per run, the size of each reference set is set to ![r1000], and we use 100 examples per batch (see the training process above for a refresher). We repeat this process for 30 runs, and average over these 30 runs to obtain the sample mean and variance of h.
 
 ### Modelling a Standard Normal Gaussian ###
 
@@ -369,17 +369,17 @@ Sample Var(h) [[ 0.00013883]]
 
 StandardError [[ 0.00215123]]
 
-The z_score - sample ![Eh] - ![h_optimal] over the standard error is about 1. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth, to within a good approximation of ![h_optimal]
+The z_score, i.e., _Sample_ ![Eh] - ![h_optimal] over the standard error is about 1. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth, to within a good approximation of ![h_optimal]
 
 ### Modelling a Mixture ###
 
-We generate a Gaussian mixture with means at -1.0, 0.0, 1.5 and 4.0, and a standard deviation for each of 0.5. Such a spacing of means produces ![px] in figure 8. We run our algorithm - fitting to ![f*x], then we fit directly to ![px]. We calculate the difference of sample means, and the standard error for this difference of means. You can see the code for the experiment [here](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/experiment/estimate_gaussian_mixture.py). The results from running this experiment are:
+We generate a Gaussian mixture with means at -1.0, 0.0, 1.5 and 4.0, each with a standard deviation of 0.5. Such a spacing of means produces ![px] in figure 8. We run our algorithm 30 times - fitting to ![f*x] (figure 8). Then we  run the direct fit training procedure 30 times (equation 4). We calculate the difference of sample means, and the standard error for this difference of means. You can see the code for the experiment [here](https://github.com/laurenjack/NN_Theory_Tester/blob/master/src/experiment/estimate_gaussian_mixture.py). The results from running this experiment are:
 
 mean f(x) - mean p(x): 0.00944282710552
 
 Standard Error for difference [[ 0.00413042]] 
 
-The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth and model ![px], just as well minimising equation 4 directly.
+The z_score, (mean f(x) - mean p(x) over the standard error) is less than 0.5. While we can't conclude the estimates are the same, we can't conclude they are different either. The negligible difference shows that our algorithm can optimise the bandwidth and model ![px], just as well minimising equation 4 directly. So again, ![h] is trained to a very good approximation of ![h_optimal].
 
 Figure 8:
 
@@ -389,7 +389,7 @@ Figure 9:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/figure%209%20-%20fitting%20directly%20to%20px.png)
 
-Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) and the kernel density estimate (blue dots). The only difference being figure 8 was constructed from an ![h] trained by our algorithm, and figure 9 was constructed from an ![h] trained directly on ![px]. The main difference in these pictures isn't due to the algorithm, it's actually due to the difference in the 1000 reference set examples. (With hindsight I should have used the same reference set to graph each). Nevertheless, we can see they are both fine approximations given the size of the reference set.
+Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) and the kernel density estimate (blue dots). The only difference being figure 8 was constructed from an ![h] trained by our algorithm, and figure 9 was constructed from an ![h] trained directly on ![px]. The main difference in these pictures isn't due to the training procedure, it's actually due to the difference in reference set used. (With hindsight I should have used the same reference set to graph each). Nevertheless, we can see they are both fine approximations given the size of the reference set.
 
 [h]: https://chart.apis.google.com/chart?cht=tx&chl=h
 [h_optimal]: https://chart.apis.google.com/chart?cht=tx&chl=h_{optimal}
@@ -413,6 +413,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [h0.08]: https://chart.apis.google.com/chart?cht=tx&chl=h=0.08
 [h_infty]: https://chart.apis.google.com/chart?cht=tx&chl=h{\to}{\infty}
 [n]: https://chart.apis.google.com/chart?cht=tx&chl=n
+[n10000]: https://chart.apis.google.com/chart?cht=tx&chl=n=10000
 [m]: https://chart.apis.google.com/chart?cht=tx&chl=m
 [r]: https://chart.apis.google.com/chart?cht=tx&chl=r
 [r1000]: https://chart.apis.google.com/chart?cht=tx&chl=r=1000
