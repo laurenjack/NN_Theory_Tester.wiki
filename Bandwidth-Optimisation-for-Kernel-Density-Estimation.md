@@ -285,11 +285,11 @@ For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex i
 
 ### 6 Designing an algorithm - Removing p(x) from the loss function ###
 
-We know that for a sufficiently small ![h=h*], ![low_bias]. Let ![f*x] be a kernel density estimator with such an ![h]. Furthermore, let ![h*] be fixed. We can approximate ![px] in equation 4:
+We know that for a sufficiently small ![h=h*], ![low_bias]. Let ![f*x] be a kernel density estimator with such an ![h]. Furthermore, let ![h*] be fixed. We can approximate ![px] in equation 4 with the expected value of ![f*x]:
 
 ![e7]    (7)
 
-We do not know ![Ef*x] either, but we can use ![f*x] as a crude estimate:
+![f*x] is constructed from a second reference set, we denote the expectation over this reference set with a subscript 2 for clarity. Now equation 7 still isn't that helpful because we do not know ![Ef*x], but we can use ![f*x] as an estimate:
 
 ![e8]    (8)
 
@@ -297,15 +297,17 @@ We do not know ![Ef*x] either, but we can use ![f*x] as a crude estimate:
 
 ![e8.2]
 
-I say crude because given the high variance in ![f*x], i.e. ![one_shot]. In particular, the term ![deviation] is non-negligible with high variance. Furthermore, this equation will just train to fit ![f*x]. However at each training step, let us construct ![f*x] from a different reference set. As minimising equation 8 in each batch, we are effectively minimising equation 7 over the course of training.
+At first glance, this seems ridiculous. We know ![f*x] has high variance, therefore ![one_shot] in most cases. In particular, the term ![deviation] in equation 8 is non-negligible with high variance. Furthermore, this equation will just train to fit ![f*x] i.e. ![h] will train until ![h=h*]. However at each training step, let us construct ![f*x] from a different reference set. I will demonstrate that in doing so, we minimise equation 8 in each training step, but effectively minimise equation 7 over the course of training.
+
+I will prove the above statement by taking the gradient of equation 8. We shall show that under expectation across the second reference set, the expected gradient is akin to the gradient of equation 7.
 
 ![e9]    (9)
 
-Under expectation over the reference set ![f*x], which we will denote with a subscript 2:
+Under expectation over the second reference set:
 
 ![Edeviation=0] 
 
-That is, across multiple training runs the term is simply unbiased random noise. However, we cannot forget about the term ![derivative]. This is a random variable, derived from the reference set for ![fx]. As long as the reference set ![f*x] is independent of that for ![fx], then equation 9 under expectation becomes:
+That is, across multiple training runs the term is simply unbiased random noise. However, we cannot forget about the term ![derivative_fx]. This is a random variable, derived from the reference set for ![fx]. As long as the reference set ![f*x] is independent of that for ![fx], then under expectation equation 9 becomes:
 
 ![e10]    (10)
 
@@ -315,11 +317,9 @@ That is, across multiple training runs the term is simply unbiased random noise.
 
 ![e10.3]
 
-![e10.4] -- As the left hand term is not dependent on the reference set of ![f*x]
+![e10.4] -- As this term is not dependent on the reference set of ![f*x]
 
-Recall that ![h] is constant, the algorithm only changes ![h] of ![fx]. So gradient descent will not work to minimise ![deviation].
-
-Therefore, we can use equation 8 with each batch to optimise h, to minimise the loss in equation 7.
+It is easy to see that under expectation, the gradient of equation 8 is the same as that of equation 7. Therefore, over multiple training runs ![fx] will come to fit ![Ef*x], which we know is a good approximation for ![px]. It follows that minimising equation is, is approximately the same as minimising equation 4 (where ![px] is known).
 
 ### Choosing h star ###
 
@@ -424,7 +424,7 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [f*x]: https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x)
 [fx-i]: https://chart.apis.google.com/chart?cht=tx&chl=f_{-i}(x)
 [Efx]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)
-[Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef^{*}(x)
+[Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=E_2f^{*}(x)
 [Efx_not_equal_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x)!=Ef^{*}(x)
 [px_approx_Ef*x]: https://chart.apis.google.com/chart?cht=tx&chl=p(x){\approx}Ef^{*}(x)
 [p-0.5]: https://chart.apis.google.com/chart?cht=tx&chl=p(-0.5)
@@ -445,7 +445,8 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [K0.5-x]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{1}{h}K(\frac{0.5-x}{h})
 [Kxi-x]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{1}{h}K(\frac{x_i-x}{h})
 [decreasing_from_centre]: https://chart.apis.google.com/chart?cht=tx&chl={\forall}_{x_{i1},x_{i2}}:|x_{i1}-x_j|>|x_{i2}-x_j|{\Rightarrow}f(x_{i1})<f(x_{i2})
-[derivative]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}
+[derivative_J]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}
+[derivative_fx]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}f(x)}{{\partial}h}
 
 [f_greater]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){>}p(-0.5)
 [f_lesser]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){<}p(-0.5)
@@ -475,19 +476,19 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [e5.6]: https://chart.apis.google.com/chart?cht=tx&chl==Bias(f(x))^2%2BVar(f(x))
 [e5.7]: https://chart.apis.google.com/chart?cht=tx&chl=Loss=Bias(f(x))^2%2BVar(f(x))
 [e6]: https://chart.apis.google.com/chart?cht=tx&chl=Ef(x_i)=\frac{1}{h}\int^{{\infty}}_{-{\infty}}p(x)K(\frac{x_i-x}{h})dx
-[e7]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i))^2
+[e7]: https://chart.apis.google.com/chart?cht=tx&chl=J_p=\frac{1}{2}\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i))^2
 [e8]: https://chart.apis.google.com/chart?cht=tx&chl=J=\frac{1}{2}\sum_{i=0}^{m}(f^{*}(x_i)-f(x_i))^2
-[e8.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i))-f(x_i))^2
-[e8.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i)%2B(f^{*}(x_i)-Ef^{*}(x_i)))^2
+[e8.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(E_2f^{*}(x_i)%2B(f^{*}(x_i)-E_2f^{*}(x_i))-f(x_i))^2
+[e8.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i)%2B(f^{*}(x_i)-E_2f^{*}(x_i)))^2
 [deviation]:  https://chart.apis.google.com/chart?cht=tx&chl=f^{*}(x_i)-Ef^{*}(x_i)
-[Edeviation=0]:  https://chart.apis.google.com/chart?cht=tx&chl=E_2(f^{*}(x_i)-Ef^{*}(x_i))=0
+[Edeviation=0]:  https://chart.apis.google.com/chart?cht=tx&chl=E_2(f^{*}(x_i)-E_2f^{*}(x_i))=0
 [e9]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}=\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e9.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
-[e10]: https://chart.apis.google.com/chart?cht=tx&chl=E_{2}\frac{{\partial}J}{{\partial}h}=E_{2}\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
-[e10.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-Ef^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
-[e10.2]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-Ef^{*}(x_i))E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
-[e10.3]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}0*E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
-[e10.4]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(Ef^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e10]: https://chart.apis.google.com/chart?cht=tx&chl=E_{2}\frac{{\partial}J}{{\partial}h}=E_{2}\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i){\quad}%2B(f^{*}(x_i)-E_2f^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.1]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-E_2f^{*}(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.2]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}E_{2}(f^{*}(x_i)-E_2f^{*}(x_i))E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.3]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}E_{2}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}{\quad}%2B\sum_{i=0}^{m}0*E_{2}\frac{{\partial}f(x_i)}{{\partial}h}
+[e10.4]: https://chart.apis.google.com/chart?cht=tx&chl==\sum_{i=0}^{m}(E_2f^{*}(x_i)-f(x_i))\frac{{\partial}f(x_i)}{{\partial}h}
 [e11]: https://chart.apis.google.com/chart?cht=tx&chl=EJ_p=\frac{1}{2}\sum_{i=0}^{m}E(E_2f^{*}(x_i)-f(x_i))^2
 [e11.1]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}(E_2f^*(x)-Ef(x))^2%2BVar(f(x))
 [e11.2]: https://chart.apis.google.com/chart?cht=tx&chl==\frac{1}{2}\sum_{i=0}^{m}Bias^{*}(f(x))^2%2BVar(f(x))
