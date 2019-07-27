@@ -17,7 +17,7 @@ In that case, do we simply define an adversarial example as any example with a h
 
 ### Softmax “Probabilities” you Reckon? ###
 
-There is nothing about the process of minimising the cross-entropy loss function (maximising the log of the MLE) that suggest that empirically valid probabilities should be produced by the softmax during inference time. In fact, when a neural network is trained under a typical hyper-parameter configuration, the probabilities are usually all far too close to 1.
+There is nothing about the process of minimising the cross-entropy loss function (maximising the log of the MLE) that suggest that empirically valid probabilities should be produced by the softmax during inference time. In fact, when a neural network is trained under a typical hyper-parameter configuration, the probabilities given for predictions are usually all far too close to 1.
 
 However, interpreting the softmax output as a relative confidence metric (rather than absolute) works remarkably well. Plot an ROC curve over the validation set for any neural network (which obtains 90%+ accuracy on a given validation set), and you’ll find that the area under that ROC curve is remarkably close to 1. Perhaps this seems intuitive, but again its not clear apriori, that the cross-entropy softmax + training formulation should produce confidence estimates that are valid in a **relaitve/ordinal** sense. 
 
