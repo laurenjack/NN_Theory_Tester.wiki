@@ -47,13 +47,17 @@ Figure 1:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Advesrial_2D.png)
 
-We see this problem across all of machine learning. Take a logistic regression, a simple technique used in production around the world for predicting the probability of a particularly outcome. Pick any input to this regression, and simply drive it up or down. You'll always be able to abuse the unbounded weighted sum to change the prediction.
+We see this problem across all of machine learning. Take a logistic regression, a simple technique used in production around the world for predicting the probability of a particularly outcome. Pick any single input variable to this regression, and simply drive it up or down. You'll always be able to abuse the unbounded weighted sum to change the prediction.
 
-Flipping this around, what do do non-adversaries that are incorrect and highly confident look like? We call these pathological examples, examples on the generalisation manifold that a incorrect and highly confident. Figure 2 reverts to our simple example, showing the misclassified point in red once again. In this case, it's not that the structure of the model is being abused, but rather the **model's rules are flat out wrong**. That is to say, the rule cannot be "both inputs present - then fire" as was inferred during training. We'll call such an example a **pathological example**. One can always draw a tighter generalisation manifold and call this an adversary too. However, I hypothesise that having distinction is pragmatic, that nearly all model abuses can be detected with some generalisation manifold estimation.
-
-After all, consider MNIST and an adversarial 3 turned 7. There are many attacks such as (Carlini, 2016)<sup>7</sup> that will reliably fool a network into thinking a 3 is a 7 (unless explicitly defended against). Yet there must be (I think) some tight manifold of 7's (union of regions), that the network generalises for, for which the perturbed 3 is very far away from. Whatever the size of the perturbation, unless it really turns the 3 into a 7.
+Flipping this around, what do do non-adversaries that are incorrect and highly confident look like? We call these pathological examples, examples on the generalisation manifold that a incorrect and highly confident. Figure 2 reverts to our simple example, showing the misclassified point in red once again.
 
 Figure 2
+
+![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Pathological_2D.png)
+
+In this case, it's not that the structure of the model is being abused, but rather the **model's rules are flat out wrong**. That is to say, the rule cannot be "both inputs present - then fire" as was inferred during training. We'll call such an example a **pathological example**. One can always draw a tighter generalisation manifold and call this an adversary too. However, I hypothesise that having distinction is pragmatic, that nearly all model abuses can be detected with some generalisation manifold estimation.
+
+After all, consider MNIST and an adversarial 3 turned 7. There are many attacks such as (Carlini, 2016)<sup>7</sup> that will reliably fool a network into thinking a 3 is a 7 (unless explicitly defended against). Yet there must be (I think) some tight manifold of 7's (union of regions), that the network generalises for, for which the perturbed 3 is very far away from. Whatever the size of the perturbation, unless it really turns the 3 into a 7.
 
 On the other hand, do pathological exist? I hypothesise the following example from (Ribeiro, 2016)<sup>8</sup> may be termed pathological. (Ribeiro, 2016)<sup>8</sup> present a model where wolves are incorrectly classified based upon the rule of snow being present. Consequently an image of just snow leads to a confident wolf misclassification. It isn't that the model is being abused outside it's rules but rather the rules it has are incorrect.
 
