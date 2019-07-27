@@ -3,9 +3,9 @@ In the context of Neural Networks, the adversarial problem was originally descri
 
 **1. Incorrect** - The new classification by the network had to be incorrect.
 
-**2. Highly Confident** - The probability given by the softmax had to be high relative to the probability given for a correct prediction (otherwise, we could exclude the adversary using a simple confidence threshold)
+**2. Highly Confident** - The probability given by the softmax had to be high relative to the probability given for correct predictions (otherwise, we could exclude the adversary using a simple confidence threshold).
 
-**3. Small** - according to some distance metric in pixel space (e.g. euclidan distance)
+**3. Small** - according to some distance metric in pixel space (e.g. euclidan distance).
 
 **4. Imperceptible** - To a human, in the sense that a human is unable to tell the difference between the original and the modified image.
 
