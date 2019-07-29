@@ -213,7 +213,7 @@ Subbing into the expression for the bias, ![px] cancels and we can remove the fi
 
 ![bias_proof7]
 
-Where ![k2] is a constant (equal to 1 with Gaussian kernels). We can see that the bias is increasing in h, independent of the size of the reference set !r.
+Where ![k2] is a constant (equal to 1 with Gaussian kernels). We can see that the bias is increasing in h, independent of the size of the reference set ![r].
 
 We can perform a similar line of analysis, to derive an expression for the variance. Provided ![h] is small and ![r] is large we have:
 
@@ -221,18 +221,18 @@ We can perform a similar line of analysis, to derive an expression for the varia
 
 Demonstrating that h is decreasing in the variance.
 
-Taking these expressions for bias and variance, and substitute them back into the loss function (now the Asymptotic Mean Integrated Square Error). one can now differentiate with respect to h and find a closed form expression. ![h_AMISE] is the unique solution to that equation:
+Taking these expressions for bias and variance, and substitute them back into the loss function (now the Asymptotic Mean Integrated Square Error). one can now differentiate with respect to h and find a closed form expression. ![h_AMISE] that is the unique solution to this equation:
 
 ![h_AMISE_eq]
 
-To recap, we have demonstrated that for large ![r], small ![h] (unless the higher order on ![px] are very large). That the bias is decreasing in ![h], the variance is increasing in ![h] and equation 1 is convex in ![h]. With the essential core of bandwidth optimisation explained, we turn to existing methods.
+To recap, we have demonstrated that for large ![r] and small ![h] (unless the higher order term on ![px] are very large). That the bias is decreasing in ![h], the variance is increasing in ![h] and equation 1 is convex in ![h]. With the essential core of bandwidth optimisation explained, we turn to existing methods.
 
 [bias_proof]: https://chart.apis.google.com/chart?cht=tx&chl=Bias(f(x))=p(x)-Ef(x)
 [bias_proof1]: https://chart.apis.google.com/chart?cht=tx&chl==p(x)-\frac{1}{h}\int^{{\infty}}_{-{\infty}}p(y)K(\frac{x-y}{h})dy
 [bias_proof2]: https://chart.apis.google.com/chart?cht=tx&chl==\int^{{\infty}}_{-{\infty}}(p(x)-\frac{1}{h}p(y)K(\frac{x-y}{h}))dy
 [change_of_variables]: https://chart.apis.google.com/chart?cht=tx&chl=y=x-ht
 [bias_proof3]: https://chart.apis.google.com/chart?cht=tx&chl=Bias(f(x))=\int^{{\infty}}_{-{\infty}}p(x)-p(x-ht)K(t)dt
-[taylor_series]: https://chart.apis.google.com/chart?cht=tx&chl=p(x)-p'(x)ht%2Bp''(x)h^2t^2
+[taylor_series]: https://chart.apis.google.com/chart?cht=tx&chl=p(x-ht)=p(x)-p'(x)ht%2Bp''(x)h^2t^2
 [bias_proof4]: https://chart.apis.google.com/chart?cht=tx&chl=Bias(f(x)){\approx}\int^{{\infty}}_{-{\infty}}p(x)-(p(x)-p'(x)ht%2Bp''(x)h^2t^2)K(t)dt
 
 [bias_proof5]: https://chart.apis.google.com/chart?cht=tx&chl={\approx}\int^{{\infty}}_{-{\infty}}p''(x)h^2t^2K(t)dt
@@ -243,7 +243,7 @@ To recap, we have demonstrated that for large ![r], small ![h] (unless the highe
 
 [k2]: https://chart.apis.google.com/chart?cht=tx&chl=k_2
 
-[var_proof]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x)){\approx}\frac{1}{nh}p(x){\int}^{\infty}_{-{\infty}}K(t)^2dt
+[var_proof]: https://chart.apis.google.com/chart?cht=tx&chl=Var(f(x)){\approx}\frac{1}{rh}p(x){\int}^{\infty}_{-{\infty}}K(t)^2dt
 
 [h_AMISE_eq]: https://chart.apis.google.com/chart?cht=tx&chl=h_{AMISE}=\frac{{\int}^{\infty}_{-{\infty}}K(t)^2dt}{rk_2^2{\int}^{\infty}_{-{\infty}}p''(x)^2dx}
 
@@ -273,7 +273,7 @@ The bandwidth's found under Least Squares cross validation are often too small, 
 
 **Plug in Methods** 
 
-Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute ![h] directly, the most widely used being (Sheater, 1991)<sup>8</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumption, tend to favour smoothness, the integrals are more complicated and again there is no argument that ![Eh_approx_h_optimal].
+Plug in methods opt to plug in estimate into the expression for ![h_AMISE] derived in section 3 and compute ![h] directly, the most widely used being (Sheater, 1991)<sup>8</sup> While they tend to converge faster than LSVC, I did not spend much time considering these, as plug-in estimators are require more specific assumptions, tend to favour smoothness, the integrals are more complicated and again there is no argument that ![Eh_approx_h_optimal].
 
 ### 5 The training procedure - minimising ![Ep] ###
 
@@ -289,7 +289,7 @@ For small ![h_optimal], large r and our Gaussian kernels, equation 1 is convex i
 
 ### 6 Designing an algorithm - Removing p(x) from the loss function ###
 
-We know that for a sufficiently small ![h=h*], ![low_bias]. Let ![f*x] be a kernel density estimator with such an ![h]. Furthermore, let ![h*] be fixed. We can approximate ![px] in equation 4 with the expected value of ![f*x]:
+We know that for a sufficiently small ![h=h*], ![low_bias]. Let ![f*x] be a kernel density estimator with such an ![h*]. Furthermore, let ![h*] be fixed. We can approximate ![px] in equation 4 with the expected value of ![f*x]:
 
 ![e7]    (7)
 
@@ -355,11 +355,11 @@ As above, ![Efx_not_equal_Ef*x] initially, but as h decreases they become more s
 
 Just like if we were minimising equation 4 directly and ![h_less], the variance comes to dominate the loss. There is a negligible level of ![bias*]. ![h] increases to reach the oscillation described in case 2. A word of caution that I alluded to above, it is critical that c is not so small as to blow out the Variance in ![f*x]. We have already shown this variance is random noise (disappears under expectation over the second reference set). However for small c, and consequently small ![h] we are dealing with steep exponentials. Therefore variance is very high, the gradients come from a fat tailed distribution. With such an ![h*] the algorithm mostly does nothing, but will overflow with a small probability.
 
-I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm. This ensures that the bias delta in case one isn't too small, but the gradients in case 3 are not too large. Empirically, with this set up, there is a wide range of initial ![h] values such that ![h] converges to [h_approx_h_optimal]
+I recommend ![c=], and ![c=d] in the d-dimensional extension of this algorithm. This ensures that the bias delta in case 1 isn't too small, but the gradients in case 3 are not too large. Empirically, with this set up, there is a wide range of initial ![h] values such that ![h] converges to ![h_approx_h_optimal]
 
 ### Empirical Validation ###
 
-While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. Here I will select 2 distributions to demonstrate of this algorithm. A standard Gaussian distribution, and a mixture of Gaussians (I have confirmed its efficacy on non-Gaussian distributions too, but I'm yet to post formal experiments). In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![h] trained directly on ![px] and ![h] trained by our algorithm.
+While I think the reasoning laid out above is sound, there could be mistakes, I haven't applied the same level of rigor a mathematician would. Here I will select 2 distributions to demonstrate this algorithm. A standard Gaussian distribution, and a mixture of Gaussians (I have confirmed its efficacy on non-Gaussian distributions too, but I'm yet to post formal experiments). In the first case, we have an analytical optimum, so we'll perform a hypothesis test asking if ![h] after training is different from ![h_optimal]. In the second case, we don't have an analytical optimum. However, we can compare ![h] trained directly on ![px] and ![h] trained by our algorithm.
 
 In all our experiments, we use the exact same hyper-parameter configuration. Each run we train for 100 epochs using the sign the gradient of h, scaling the learning rate down in a staircase fashion. We draw ![n10000] examples per run, the size of each reference set is set to ![r1000], and we use 100 examples per batch (see the training process above for a refresher). We repeat this process for 30 runs, and average over these 30 runs to obtain the sample mean and variance of h.
 
