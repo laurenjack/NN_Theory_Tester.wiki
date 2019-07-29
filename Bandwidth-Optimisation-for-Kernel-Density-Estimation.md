@@ -138,7 +138,7 @@ Figure 6:
 
 ![](https://raw.githubusercontent.com/laurenjack/NN_Theory_Tester/master/chart_images/Figure%206%20-%20Single%20Kernel%20high%20bias.png)
 
-![Ef-0.5] is the integral of the product of the red and blue curve. ![K0.5-x] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by by the relative likelihood's in the left tail of the distribution, therefore its biased from below:
+![Ef-0.5] is the integral of the product of the red and blue curve. ![K0.5-x] weights each point ![px]'s contribution to ![f-0.5]. Visually, ![Ef-0.5] is too heavily weighted by the relative likelihood's in the left tail of the distribution, therefore its biased from below:
 
 ![biased_below]
 
@@ -158,7 +158,7 @@ Recall the first three properties we specified for our choice of Kernel at the s
 
 **So bias is increasing in ![h] for all ![h]**. For this argument to hold, we have made the subtle assumption that ![px] becomes more like ![pxi] as ![x] approaches ![xi]. 
 
-We can easily consider an individual ![xi] on some multimodal pdf where the argument doesn't hold. Suppose that ![h] was large, such that each kernel spans across multiple modes of the pdf. If we picked ![xi] such that is was the low point of one of the central valley's in ![px], this argument does not hold. Reducing ![h] in this instance would increase the bias at ![xi]. However this is for an individual point, I cannot come up with a contradictory example (nor prove) this proposition when integrating across all ![x]. So it's an open question as to whether the integral over the bias squared is increasing in ![h], for any continuous pdf ![px]. At any rate, Parzen's<sup>3</sup> proof discussed below demonstrates this is proposition is true under some weak assumptions (see Formalising sub section).
+We can easily consider an individual ![xi] on some multimodal pdf where the argument doesn't hold. Suppose that ![h] was large, such that each kernel spans across multiple modes of the pdf. If we picked ![xi] such that is was the low point of one of the central valley's in ![px], this argument does not hold. Reducing ![h] in this instance would increase the bias at ![xi]. However this is for an individual point, I cannot come up with a contradictory example (nor prove) this proposition when integrating across all ![x]. So it's an open question as to whether the integral over the bias squared is increasing in ![h], for any continuous pdf ![px]. At any rate, Parzen's<sup>3</sup> proof discussed below demonstrates this proposition is true under some weak assumptions (see Formalising sub section).
 
 Conversely, the variance is decreasing in ![h]. When ![h] is large (like in figure 6), the kernels of most of the reference points overlap with ![xi] **and** the kernels are relatively flat so the influence of each is not so pronounced. The consequence is that from reference set to reference set, we largely get the same kernel density estimator ![fx], so:
 
@@ -166,12 +166,16 @@ Conversely, the variance is decreasing in ![h]. When ![h] is large (like in figu
 
 However as ![h] decreases further, the kernels become narrower relative to the size of the reference set **and** more pronounced (as in figure 7). This explains the oscillation seen in figure 4 and 5, where the choice of reference set has a heavy influence on the kernel density estimator.
 
-**So variance is decreasing in ![h] for all ![h]** (again see below for a proof under weak assumptions). If both these statements hold about bias and variance (and one becomes smaller when the other becomes larger) then ![h] **is convex in the mean integrated square error**.
+**So variance is decreasing in ![h] for all ![h]** (again see below for a proof under weak assumptions). We also have, for all ![h]:
+
+![second_d_bias] and ![second_d_variance]
+
+which typically means ![h] **is convex in the mean integrated square error**.
 
 
 ### Formalising ### 
 
-Here is a more formal argument which is somewhat similar to the one made above. It was initially made by (Parzen, 1962)<sup>3</sup> in section 4A, but is detailed more clearly in Silverman's book (Silverman, 1986)<sup>. We must assume the following (all true for Gaussian kernels):
+Here is a more formal argument which is somewhat similar to the one made above. It was initially made by (Parzen, 1962)<sup>3</sup> in section 4A, but is detailed more clearly in Silverman's book (Silverman, 1986)<sup>1</sup>. First off, we must assume the following (all true for Gaussian kernels):
 
 1. ![to1]
 
@@ -455,6 +459,8 @@ Both figure 8 and figure 9 show ![px] for the gaussian mixture (thin blue line) 
 [decreasing_from_centre]: https://chart.apis.google.com/chart?cht=tx&chl={\forall}_{x_{i1},x_{i2}}:|x_{i1}-x_j|>|x_{i2}-x_j|{\Rightarrow}f(x_{i1})<f(x_{i2})
 [derivative_J]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}J}{{\partial}h}
 [derivative_fx]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}f(x)}{{\partial}h}
+[second_d_bias]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}^2Bias(f(x))^2}{{\partial}h^2}<0
+[second_d_variance]: https://chart.apis.google.com/chart?cht=tx&chl=\frac{{\partial}^2Variance(f(x))}{{\partial}h^2}>0
 
 [f_greater]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){>}p(-0.5)
 [f_lesser]: https://chart.apis.google.com/chart?cht=tx&chl=f(-0.5){<}p(-0.5)
